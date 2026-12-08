@@ -86,6 +86,19 @@ function activityRows(sessions, start, end) {
     }
     return [...years];
   }
+  if (insightPeriod === "365") {
+    const months = new Map();
+    const month = new Date(start.slice(0,7) + "-01T00:00:00Z");
+    while (month.toISOString().slice(0,7) <= end.slice(0,7)) {
+      months.set(month.toISOString().slice(0,7), 0);
+      month.setUTCMonth(month.getUTCMonth()+1);
+    }
+    for (const w of sessions) {
+      const key = w.date.slice(0,7);
+      months.set(key, months.get(key)+1);
+    }
+    return [...months].map(([key,count]) => [new Date(key+"-01T00:00:00Z").toLocaleDateString("ru-RU",{month:"short",year:"2-digit",timeZone:"UTC"}),count]);
+  }
   const rows = [];
   for (let from = start; from <= end; from = offsetDay(from, 7)) {
     const until = offsetDay(from, 6);
@@ -95,20 +108,86 @@ function activityRows(sessions, start, end) {
   return rows;
 }
 
-function showRepTrend(visits) {
-  const latest = visits[visits.length - 1];
-  // Prefer a weight actually repeated in an earlier visit. Among comparable
-  // weights use the heaviest external load or the least assistance.
-  const loads = [...latest.loads.keys()].sort((a,b) => (b ?? -Infinity) - (a ?? -Infinity));
-  const weight = loads.find(key => visits.slice(0, -1).some(v => v.loads.has(key)));
-  const selected = weight === undefined ? loads[0] : weight;
-  const points = visits.filter(v => v.loads.has(selected)).slice(-6);
-  const label = selected === null ? "Вес не указан" : selected < 0 ? "Противовес " + nk(-selected) + " кг" : selected === 0 ? "Без отягощения" : nk(selected) + " кг";
-  const delta = points.length > 1 ? points.at(-1).loads.get(selected) - points[0].loads.get(selected) : null;
-  const change = delta === null ? "Пока одна запись с таким весом." :
-    "Изменение от первой до последней точки: " + (delta > 0 ? "+" : "") + delta + " повт.";
-  return '<strong>' + label + '</strong><p class="mut">Максимум повторений в одном подходе за тренировку. ' +
-    change + '</p>' + measureRows(points.map(v => [fmt(v.date), v.loads.get(selected)]));
+let chosenLoad;
+
+function loadLabel(weight) {
+  if (weight === null) return "Вес не указан";
+  if (weight === 0) return "Без отягощения";
+  return (weight < 0 ? "Противовес " : "") + nk(Math.abs(weight)) + " кг";
+}
+
+function signedPercent(value) {
+  const rounded = Math.round(value * 10) / 10;
+  return (rounded > 0 ? "+" : "") + rounded.toLocaleString("ru-RU") + "%";
+}
+
+function renderRepTrend(visits) {
+  const box = $("#repTrend");
+  const counts = new Map();
+  for (const visit of visits) {
+    for (const weight of visit.loads.keys()) counts.set(weight, (counts.get(weight) || 0) + 1);
+  }
+  const weights = [...counts.keys()].sort((a,b) => (b ?? -Infinity) - (a ?? -Infinity));
+  const recent = weights.filter(w => visits.at(-1).loads.has(w));
+  const preferred = recent.find(w => counts.get(w) > 1);
+  const selected = counts.has(chosenLoad) ? chosenLoad : preferred !== undefined ? preferred : recent[0];
+  const options = weights.map((w,i) => '<option value="' + i + '"' + (w === selected ? ' selected' : '') + '>' + loadLabel(w) + '</option>');
+  box.innerHTML = '<label class="chart-filter">Вес для сравнения <select id="chartLoad">' + options.join("") + '</select></label><div id="repPlot"></div>';
+  $("#chartLoad").onchange = e => {
+    chosenLoad = weights[Number(e.target.value)];
+    drawRepPlot(visits, chosenLoad);
+  };
+  drawRepPlot(visits, selected);
+}
+
+function drawRepPlot(visits, weight) {
+  const points = visits.filter(v => v.loads.has(weight)).map(v => ({date: v.date, reps: v.loads.get(weight)}));
+  const base = points[0];
+  const plot = $("#repPlot");
+  if (points.length === 1) {
+    plot.innerHTML = '<strong>' + esc(fmt(base.date)) + ' · ' + base.reps + ' повт.</strong><p class="mut">Первая точка. Процент изменения появится со второй сравнимой тренировкой.</p>';
+    return;
+  }
+  const left = 54, right = 346, top = 13, bottom = 111;
+  const firstDay = Date.parse(base.date), lastDay = Date.parse(points.at(-1).date);
+  for (const [i,p] of points.entries()) {
+    p.pct = 100 * (p.reps - base.reps) / base.reps;
+    p.x = left + (right-left) * (lastDay === firstDay ? i / (points.length-1) : (Date.parse(p.date)-firstDay) / (lastDay-firstDay));
+  }
+  const values = points.map(p => p.pct);
+  const min = Math.min(0,...values), max = Math.max(0,...values);
+  const low = min === max ? -5 : min, high = min === max ? 5 : max;
+  const y = v => bottom - (v-low) * (bottom-top) / (high-low);
+  const path = points.map((p,i) => (i ? 'L' : 'M') + p.x + ' ' + y(p.pct)).join(' ');
+  const ticks = [high, 0, low].filter(v => v === 0 || Math.abs(y(v)-y(0)) >= 15);
+  const uniqueTicks = [...new Set(ticks)];
+  const grid = uniqueTicks.map(v => '<g><line x1="' + left + '" x2="' + right + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="49" y="' + (y(v)+4) + '" text-anchor="end">' + signedPercent(v) + '</text></g>').join('');
+  plot.innerHTML = '<div class="point-controls"><button type="button" class="btn chart-prev" aria-label="Предыдущая тренировка">‹</button><output aria-live="polite"></output><button type="button" class="btn chart-next" aria-label="Следующая тренировка">›</button></div>' +
+    '<svg class="trend-plot" viewBox="0 0 360 138" role="img" aria-label="Изменение числа повторений по датам"><g class="plot-grid">' + grid + '</g>' +
+    '<path class="plot-line" d="' + path + '"/>' + points.map(p => '<circle class="plot-dot" cx="' + p.x + '" cy="' + y(p.pct) + '" r="2.5"/>').join('') +
+    '<circle class="plot-marker" r="5"/><text x="' + left + '" y="133">' + esc(fmt(base.date)) + '</text><text x="' + right + '" y="133" text-anchor="end">' + esc(fmt(points.at(-1).date)) + '</text></svg>' +
+    '<p class="mut">За 0% взят лучший подход ' + esc(fmt(base.date)) + ' · ' + base.reps + ' повт. ' + (weight === null ? 'Сравниваются записи без указанного веса.' : 'Во всех точках вес одинаковый.') + '</p>';
+  const svg = plot.querySelector("svg"), prev = plot.querySelector(".chart-prev"), next = plot.querySelector(".chart-next");
+  let active;
+  function select(index) {
+    active = index;
+    const p = points[index], marker = svg.querySelector(".plot-marker");
+    marker.setAttribute("cx", p.x);
+    marker.setAttribute("cy", y(p.pct));
+    plot.querySelector("output").innerHTML = '<strong>' + signedPercent(p.pct) + '</strong><span>' + esc(fmt(p.date)) + ' · ' + p.reps + ' повт.</span>';
+    prev.disabled = index === 0;
+    next.disabled = index === points.length-1;
+  }
+  function selectAtPointer(event) {
+    const pos = new DOMPoint(event.clientX,event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const nearest = points.reduce((best,p,i) => Math.abs(pos.x-p.x) < Math.abs(pos.x-points[best].x) ? i : best, 0);
+    if (nearest !== active) select(nearest);
+  }
+  svg.onpointerdown = e => { svg.setPointerCapture(e.pointerId); selectAtPointer(e); };
+  svg.onpointermove = e => { if (e.buttons || e.pointerType === "mouse") selectAtPointer(e); };
+  prev.onclick = () => select(active-1);
+  next.onclick = () => select(active+1);
+  select(points.length-1);
 }
 
 function strongestRecordedSet(visit) {
@@ -138,9 +217,9 @@ function progressOverview(progress) {
   }
   const labels = {up:"Вырос результат", same:"Без изменений", down:"Снизился результат", mixed:"Вес и повторы изменились в разные стороны"};
   const groups = Object.entries(buckets).filter(([,items]) => items.length).map(([key,items]) =>
-    `<details ${key==="up" && items.length<=3?"open":""}><summary>${labels[key]} · ${items.length}</summary>${items.join("")}</details>`).join("");
+    `<details ${key==="up" && items.length<=3?"open":""}><summary>${labels[key]} · ${items.length} (${Math.round(100*items.length/compared)}%)<span class="share-meter" aria-hidden="true"><i style="width:${100*items.length/compared}%"></i></span></summary>${items.join("")}</details>`).join("");
   return '<div class="card progress-overview"><h3>Прогресс за период</h3>' +
-    (compared ? '<p class="mut">Сравниваем самый тяжёлый записанный подход упражнения в первой и последней тренировке периода. При одинаковом весе берём максимум повторений. Для противовеса меньший вес означает большую нагрузку.</p>' + groups :
+    (compared ? '<p class="mut">Сравниваем самый тяжёлый записанный подход упражнения в первой и последней тренировке периода. При одинаковом весе берём максимум повторений. Для противовеса меньший вес означает большую нагрузку. Проценты показывают долю упражнений в каждой группе.</p>' + groups :
     '<p class="mut">Для сравнения нужны две тренировки с записанным весом и повторениями одного упражнения за выбранный период.</p>') + '</div>';
 }
 
@@ -164,22 +243,25 @@ function renderInsights() {
   }
   const groups = [...f.groups].sort((a,b) => b[1] - a[1]);
   const codesByFrequency = [...f.progress.keys()].sort((a,b) => f.progress.get(b).length - f.progress.get(a).length);
-  if (!f.progress.has(progressCode)) progressCode = codesByFrequency[0] || "";
+  if (!f.progress.has(progressCode)) {progressCode = codesByFrequency[0] || ""; chosenLoad = undefined;}
   const rir = f.rirCount ? '<p>Средний RIR · <b>' + (f.rirSum / f.rirCount).toLocaleString("ru-RU", {maximumFractionDigits: 1}) + '</b></p><p class="mut">Упражнений с оценкой последнего подхода · ' + f.rirCount + '</p>' :
     '<p class="mut">В записях за этот период пока нет оценки RIR.</p>';
   box.innerHTML = '<div class="card"><h3>' + esc(fmt(start)) + ' — ' + esc(fmt(end)) + '</h3><div class="metrics">' +
     metric(sessions.length, "Тренировки") + metric(f.sets, "Силовые подходы") + metric(f.reps, "Повторения") +
-    '</div>' + compare + '</div>' + progressOverview(f.progress) + '<div class="card"><h3>Частота тренировок</h3>' + measureRows(activityRows(sessions, start, end)) + '</div>' +
+    '</div>' + compare + '</div>' +
     (codesByFrequency.length ? '<div class="card"><h3><label for="progressCode">Прогресс упражнения</label></h3><select id="progressCode">' +
       codesByFrequency.map(code => '<option value="' + esc(code) + '"' + (code === progressCode ? ' selected' : '') + '>' + esc(byCode(code)?.name || code) + '</option>').join("") +
-      '</select><div id="repTrend">' + showRepTrend(f.progress.get(progressCode)) + '</div></div>' : '') +
+      '</select><div id="repTrend"></div></div>' : '') +
+    progressOverview(f.progress) + '<div class="card"><h3>Частота тренировок</h3>' + measureRows(activityRows(sessions,start,end)) + '</div>' +
     (groups.length ? '<div class="card"><h3>Подходы по группам мышц</h3>' + measureRows(groups) +
       '<p class="mut">Каждый подход отнесён к одной группе из справочника упражнений.</p></div>' : '') +
     '<div class="card"><h3>Запас повторений</h3>' + rir + (f.withTarget ? '<p>Попаданий точно в плановый RIR · <b>' + f.onTarget + ' из ' + f.withTarget + '</b></p>' : '') + '</div>';
   const selector = $("#progressCode");
+  if (selector) renderRepTrend(f.progress.get(progressCode));
   if (selector) selector.onchange = () => {
     progressCode = selector.value;
-    $("#repTrend").innerHTML = showRepTrend(f.progress.get(progressCode));
+    chosenLoad = undefined;
+    renderRepTrend(f.progress.get(progressCode));
   };
 }
 
