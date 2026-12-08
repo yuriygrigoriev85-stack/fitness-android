@@ -179,9 +179,9 @@ h3{margin:4px 0 8px;font-size:15px}
 <section id="t-plan" class="hidden">
   <div class="card ptab">
     <h3>Как это устроено</h3>
-    <p style="margin:0 0 8px">Дней недели нет — есть очередь: Д1 → Д2 → Д3 → Д4 → Д1. Пришёл в зал — делаешь следующую. Пропущенных тренировок не существует, очередь просто идёт медленнее.</p>
+    <p style="margin:0 0 8px">Дни программы стоят в очереди. Когда сохраняешь тренировку, этот день переходит в конец. Остальные дни сохраняют свои места.</p>
     <p style="margin:0 0 8px">Цель — 4 раза в неделю. Вышло 3 — нормально. Вышло 5 — отлично.</p>
-    <p style="margin:0" class="mut">Порядок — рекомендация, а не запрет. Можно взять любой день: тренажёр занят, спина ноет, времени мало. Галочка показывает, что уже сделано на этой неделе, чтобы не повторить одно дважды и не забыть другое.</p>
+    <p style="margin:0" class="mut">Можно взять любой день. Если грудь стоит первой, а сегодня ты сделал ноги, следующей останется грудь.</p>
   </div>
   <div id="planWeek"></div>
   <div id="planDays"></div>
@@ -336,28 +336,12 @@ function isAssist(code){
 
 /* ---------- программа ---------- */
 function dayById(id){return HAVEP?PROGRAM.days.find(d=>d.id===id):null}
-function lastPlanDay(){
-  for(const id of sortedIds()){ if(workouts[id].planDay) return workouts[id].planDay; }
-  return null;
-}
 function weekStart(d){const t=new Date((d||today())+"T00:00:00");const k=(t.getDay()+6)%7;t.setDate(t.getDate()-k);
   t.setMinutes(t.getMinutes()-t.getTimezoneOffset());return t.toISOString().slice(0,10)}
-function doneThisWeek(id){
-  const ws=weekStart();
-  for(const wid of sortedIds()){const w=workouts[wid];if(w.date>=ws&&w.planDay===id)return w.date}
-  return null;
-}
 function weekCount(){const ws=weekStart();return sortedIds().filter(i=>workouts[i].date>=ws&&workouts[i].planDay).length}
 function lastDoneDay(id){
   for(const wid of sortedIds()) if(workouts[wid].planDay===id) return workouts[wid].date;
   return null;
-}
-function nextPlanDay(){
-  if(!HAVEP)return null;
-  const last=lastPlanDay();
-  if(!last)return PROGRAM.days[0];
-  const i=PROGRAM.days.findIndex(d=>d.id===last);
-  return PROGRAM.days[(i+1)%PROGRAM.days.length];
 }
 function lastDone(code){
   for(const id of sortedIds()){
@@ -488,13 +472,25 @@ function weekNoOf(id){const w=workouts[id];if(!w)return null;
 function totalCount(){return ascIds().length}
 function progCount(){return ascIds().filter(isProg).length}
 
-/* будущие тренировки: продолжение ротации от следующей */
-function futureDays(n,startId){
+/* Завершённый день уходит в конец, остальные сохраняют свои места. */
+function upcomingDays(selectedId){
   if(!HAVEP)return [];
-  const out=[]; let d=(startId&&dayById(startId))||nextPlanDay(); if(!d)return out;
-  let i=PROGRAM.days.findIndex(x=>x.id===d.id);
-  for(let k=0;k<n;k++){ out.push(PROGRAM.days[(i+k)%PROGRAM.days.length]); }
-  return out;
+  const queue=PROGRAM.days.slice();
+  for(const id of ascIds()){
+    const workout=workouts[id];
+    if(workout.prov || !isProg(id))continue;
+    const pos=queue.findIndex(day=>day.id===workout.planDay);
+    if(pos<0)continue;
+    const [completed]=queue.splice(pos,1);
+    queue.push(completed);
+  }
+  // Выбранный день показываем первым только в открытой записи.
+  const selected=queue.findIndex(day=>day.id===selectedId);
+  if(selected>0){
+    const [active]=queue.splice(selected,1);
+    queue.unshift(active);
+  }
+  return queue;
 }
 function wcardPast(id){
   const w=workouts[id], d=w.planDay?dayById(w.planDay):null;
@@ -515,7 +511,7 @@ function wcardFuture(day,k,curSel,baseNo,basePn){
 function renderPlanBar(){
   if(!HAVEP){$("#planBar").classList.add("hidden");return}
   const past=sortedIds().filter(i=>i!==autoId).slice(0,4).reverse();   // свою незавершённую в «прошлые» не кладём
-  const fut=futureDays(4,curDay);
+  const fut=upcomingDays(curDay).slice(0,4);
   const live=autoId&&workouts[autoId];                                   // уже легла автозаписью — номер у неё свой
   const nextNo=live?numOf(autoId):totalCount()+1;
   const nextPn=live?(progNoOf(autoId)||progCount()+1):progCount()+1;
@@ -552,8 +548,9 @@ function renderPlanBar(){
 /* предпросмотр будущей — только чтение, черновик не создаётся */
 function showFuture(dayId){
   const d=dayById(dayId); if(!d)return;
-  const fut=futureDays(4), k=Math.max(0,fut.findIndex(x=>x.id===dayId));
-  const no=totalCount()+1+k, pn=progCount()+1+k;
+  const fut=upcomingDays(curDay), k=fut.findIndex(x=>x.id===dayId);
+  const live=autoId&&workouts[autoId];
+  const no=(live?numOf(autoId):totalCount()+1)+k, pn=(live?(progNoOf(autoId)||progCount()+1):progCount()+1)+k;
   $("#sheetIn").innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start">
       <div><h3>№${no} · н${pn} — ${esc(d.name)}</h3><div class="mut">${k===0?"следующая по программе":"через "+k+" после ближайшей"}</div></div>
       <button class="btn sm ghost" id="sheetX">Закрыть</button></div>
@@ -1046,7 +1043,7 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>switchTab(b.d
 
 function renderPlan(){
   if(!HAVEP){$("#planDays").innerHTML='<div class="card mut">Для загрузки личной программы открой «Данные» и выбери персональный JSON.</div>';return}
-  const nx=nextPlanDay();
+  const queue=upcomingDays();
   const wk=ascIds().filter(x=>weekStart(workouts[x].date)===weekStart());
   $("#planWeek").innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:baseline">
     <b>На этой неделе: ${wk.length} из 4</b><span class="mut">с ${fmt(weekStart())}</span></div>
@@ -1054,8 +1051,7 @@ function renderPlan(){
       return `<span class="chip done"><b>${i+1}</b> ${esc(d?d.name:"своя")} · ${fmt(workouts[id].date)}</span>`}).join("")||'<span class="mut">Пока ни одной</span>'}
     </div>
     <div class="mut" style="margin-top:8px">Всего тренировок: <b>${totalCount()}</b> · по программе: <b>${progCount()}</b>. Следующая — №${totalCount()+1} · н${progCount()+1}.</div></div>`;
-  $("#planDays").innerHTML=PROGRAM.days.map(d=>{const ld=lastDoneDay(d.id),dn=doneThisWeek(d.id);
-    const pos=futureDays(4).findIndex(x=>x.id===d.id);
+  $("#planDays").innerHTML=queue.map((d,pos)=>{const ld=lastDoneDay(d.id);
     return `<div class="card ptab daycard${pos===0?" done":""}"${pos===0?' style="border-color:var(--acc)"':""}>
     <div class="row" style="justify-content:space-between;align-items:baseline"><b style="font-size:15px">${esc(d.name)}</b>
     ${pos>=0?`<span class="badge">№${totalCount()+1+pos} · н${progCount()+1+pos}</span>`:""}</div>
