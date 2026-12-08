@@ -100,7 +100,7 @@ button{font:inherit;font-family:inherit;cursor:pointer}
 .ptab table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
 .ptab td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 .ptab td:first-child{font-weight:800;color:var(--acc);white-space:nowrap}
-.ptab td:last-child{text-align:right;white-space:nowrap;color:var(--mut)}
+.ptab td:last-child{text-align:right;color:var(--mut)}
 .x{border:0;background:none;color:var(--mut);font-size:20px;padding:4px 8px}
 .hint{margin-top:6px;font-size:13px;color:var(--mut)}
 .hint button{border:0;background:var(--acc2);color:var(--acc);border-radius:8px;padding:4px 8px;font-size:13px;font-weight:600;margin-left:4px}
@@ -152,16 +152,43 @@ main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}main.nobar{pad
 .history-day>summary{list-style:none;padding:6px 2px}.history-day>summary::after{content:"⌄";float:right;margin-top:-22px;color:var(--acc)}.history-day[open]>summary::after{content:"⌃"}
 .history-day>summary small{font-weight:600;letter-spacing:.04em}.history-day>summary b{margin:5px 0}.visit-trend .previous{margin:4px 0 12px}.visit-trend .previous summary strong{font-size:24px}
 @media (max-width:380px){.exercise-title{grid-template-columns:18px minmax(0,1fr) auto 10px;padding:12px 8px;gap:4px}.ex-status{font-size:10px}}
+
+.icon-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.icon{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-inline-end:.4em}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px 1px;line-height:1.1}
+.tabs .icon{width:21px;height:21px;margin:0}
+#date{min-width:0}
+:root{--rep-low:#17663c;--rep-high:#a92d32}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--rep-low:#83e4a6;--rep-high:#ffa5a1}}
+:root[data-theme="dark"]{--rep-low:#83e4a6;--rep-high:#ffa5a1}
+.rep-range{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rep-low{color:var(--rep-low)}.rep-high{color:var(--rep-high)}
+.rep-goal{display:block;color:var(--ink);font-weight:600;margin-top:3px}
 </style>
 </head>
 <body>
-<header><div class="tabs">
-<button data-t="log" class="on">Запись</button>
-<button data-t="plan">План</button>
-<button data-t="hist">История</button>
-<button data-t="codes">Коды</button>
-<button data-t="sys">Данные</button>
-</div></header>
+<svg class="icon-defs" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="icon-log" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3v3m6-3v3M9 11h6m-6 4h4"/></symbol>
+<symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h2m4 0h2"/></symbol>
+<symbol id="icon-history" viewBox="0 0 24 24"><path d="M3 5v5h5m-4.5-1a9 9 0 1 1 .8 8M12 7v5l3 2"/></symbol>
+<symbol id="icon-tag" viewBox="0 0 24 24"><path d="M3 4h9l9 9-8 8-10-10z"/><circle cx="7.5" cy="8" r="1"/></symbol>
+<symbol id="icon-data" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3.5"/><path d="M4 5.5v13c0 4.5 16 4.5 16 0v-13M4 12c0 4.5 16 4.5 16 0"/></symbol>
+<symbol id="icon-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></symbol>
+<symbol id="icon-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h1m4 0h1m4 0h1M6 12h1m4 0h1m4 0h1m-9 4h8"/></symbol>
+<symbol id="icon-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M3 6h1m-1 6h1m-1 6h1"/></symbol>
+<symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 3.5 2 4v14c4-.5 7 0 10 2 3-2 6-2.5 10-2V4c-4-.5-7 0-10 2zm0 0v14"/></symbol>
+<symbol id="icon-timer" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4m6 2 2-2m-8 4v4l2 1"/></symbol>
+<symbol id="icon-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="icon-file" viewBox="0 0 24 24"><path d="M3 7V5h6l2 2h10v13H3z"/></symbol>
+<symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+</defs></svg>
+<header><nav class="tabs" aria-label="Разделы дневника">
+<button data-t="log" class="on" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-log"/></svg>Запись</button>
+<button data-t="plan"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-calendar"/></svg>План</button>
+<button data-t="hist"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-history"/></svg>История</button>
+<button data-t="codes"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-tag"/></svg>Коды</button>
+<button data-t="sys"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-data"/></svg>Данные</button>
+</nav></header>
 <main>
 <div id="sync"><span id="syncL"><span class="dot"></span>Загрузка…</span></div>
 
@@ -169,7 +196,7 @@ main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}main.nobar{pad
   <div class="card">
     <div class="row">
       <input type="date" id="date" style="flex:1">
-      <button class="btn sm ghost" id="modeBtn">Ввод текстом</button>
+      <button class="btn sm ghost" id="modeBtn"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-keyboard"/></svg><span>Ввод текстом</span></button>
     </div>
     <div id="editNote" class="mut hidden" style="margin-top:6px"></div>
   </div>
@@ -178,9 +205,9 @@ main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}main.nobar{pad
   <div class="card" id="planBar">
     <div class="row" style="justify-content:space-between;gap:8px">
       <div style="min-width:0"><div class="mut" id="planLead">Следующая</div><div id="planNext" style="font-weight:700"></div><div class="mut" id="planWhy" style="margin-top:2px"></div></div>
-      <button class="btn pri sm" id="loadPlan">Загрузить</button>
+      <button class="btn pri sm" id="loadPlan"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-play"/></svg>Начать</button>
     </div>
-    <details class="queue-menu"><summary>Очередь тренировок</summary><div class="carousel" id="planPick"></div></details>
+    <details class="queue-menu"><summary><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-list"/></svg>Очередь тренировок</summary><div class="carousel" id="planPick"></div></details>
   </div>
   <div id="deloadBox"></div>
 
@@ -193,7 +220,7 @@ main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}main.nobar{pad
   </div>
 
   <div id="exs"></div>
-  <details class="session-guide"><summary>Разминка и подсказки</summary><div id="warmBox"></div><div id="tipBox"></div></details>
+  <details class="session-guide"><summary><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"/></svg>Разминка и подсказки</summary><div id="warmBox"></div><div id="tipBox"></div></details>
 
   <div class="card">
     <input id="search" placeholder="Добавить: код или название" style="width:100%" autocomplete="off">
@@ -241,8 +268,8 @@ main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}main.nobar{pad
     <h3>Резервная копия</h3>
     <p class="mut" style="margin:0 0 8px">Программа, справочник и история в одном JSON.</p>
     <div class="row">
-      <button class="btn pri" id="expJson">Выгрузить JSON</button>
-      <button class="btn" id="expCsv">Выгрузить CSV</button>
+      <button class="btn pri" id="expJson"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-download"/></svg>Выгрузить JSON</button>
+      <button class="btn" id="expCsv"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-download"/></svg>Выгрузить CSV</button>
     </div>
     <div id="dumpWrap" class="hidden" style="margin-top:10px">
       <div class="row" style="justify-content:space-between"><b id="dumpTitle" style="font-size:14px"></b><button class="btn sm ghost" id="dumpClose">Скрыть</button></div>
@@ -252,7 +279,7 @@ main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}main.nobar{pad
   <div class="card">
     <h3>Загрузить из файла</h3>
     <p class="mut" style="margin:0 0 8px">Выбери JSON дневника. При совпадении записей сохранится более свежая версия.</p>
-    <label class="btn pri file-pick">Выбрать файл<input type="file" id="impFile" aria-label="Выбрать файл дневника"></label>
+    <label class="btn pri file-pick"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-file"/></svg>Выбрать файл<input type="file" id="impFile" aria-label="Выбрать файл дневника"></label>
     <details id="pasteImport" style="margin-top:12px">
       <summary>Вставить JSON текстом</summary>
       <textarea id="impText" aria-label="Содержимое JSON дневника" placeholder="Вставь содержимое файла" spellcheck="false"></textarea>
@@ -276,7 +303,7 @@ main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}main.nobar{pad
   <div id="restBar" class="restbar hidden"></div>
   <div class="in">
   <button class="btn" id="clearBtn">Очистить</button>
-  <button class="btn pri" id="saveBtn">Сохранить тренировку</button>
+  <button class="btn pri" id="saveBtn"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-check"/></svg>Сохранить тренировку</button>
 </div></div>
 <div class="toast" id="toast"></div>
 <div class="sheet hidden" id="sheet"><div class="sheetin" id="sheetIn"></div></div>
@@ -401,6 +428,7 @@ const DELOAD=profile?.deload || {};
 function inDeload(d){d=d||today();return d>=DELOAD.from&&d<=DELOAD.to}
 function computeTarget(it,dateCtx){
   const out={sets:it.sets,reps:it.reps,w:it.w,rir:it.rir,warm:it.warm,note:it.note,why:""};
+  if(matchRepRange(it.reps))out.programReps=it.reps;
   if(!HAVEP)return out;
   if(inDeload(dateCtx)){                       // разгрузка: объём пополам, вес тот же, останавливаемся раньше
     const L0=lastDone(it.code);
@@ -477,13 +505,33 @@ function applyWarm(it,out){                 // разминочный вес с�
   const ww=snapW(it.code,Math.abs(out.w)*it.warmPct);
   out.warm=`${nk(ww)} кг${out.w<0?" противовеса":""} × ${it.warmReps||10}`;
 }
-function planTarget(it){
-  const p=[]; p.push(`${it.sets}×${it.reps}`);
-  if(it.w<0)p.push(`противовес ${nk(Math.abs(it.w))} кг`);
-  else if(it.w>0)p.push(`${nk(it.w)} кг`);
-  else if(it.w===0 && !String(it.reps).includes("свой вес"))p.push("без отягощения");
-  if(it.rir!=null)p.push(`цель RIR ${it.rir}`);
-  return p.join(" · ");
+// Keep a fixed count, a duration and a total across sets in their original form.
+function matchRepRange(value){
+  const m=String(value??"").match(/^\s*(\d+)\s*[-–—]\s*(\d+)(\s*(?:повт(?:\.|орений|ора)?\s*)?(?:\([^)]*\))?)\s*$/i);
+  return m&&Number(m[1])<Number(m[2])?m:null;
+}
+function planTargetHtml(it,originalReps){
+  const source=it.programReps??(matchRepRange(it.reps)?it.reps:originalReps);
+  const range=matchRepRange(source);
+  const parts=[];
+  let goal="";
+  if(range){
+    const bounds='<span class="rep-range">от <b class="rep-low">'+range[1]+'</b> до <b class="rep-high">'+range[2]+'</b></span>';
+    const suffix=range[3].trim();
+    const unit=suffix.startsWith('повт')?'':' повт.';
+    parts.push(esc(it.sets)+' подх. · '+bounds+unit+(suffix?' '+esc(suffix):''));
+    if(it.reps!==source){
+      const target=it.repsNum??it.reps;
+      goal='<span class="rep-goal">Цель на подход · '+esc(target)+'</span>';
+    }
+  }else{
+    parts.push(esc(it.sets)+'×'+esc(it.reps));
+  }
+  if(it.w<0)parts.push('противовес '+esc(nk(Math.abs(it.w)))+' кг');
+  else if(it.w>0)parts.push(esc(nk(it.w))+' кг');
+  else if(it.w===0 && !String(source??it.reps).includes("свой вес"))parts.push("без отягощения");
+  if(it.rir!=null)parts.push('цель RIR '+esc(it.rir));
+  return parts.join(" · ")+goal;
 }
 function planFill(it){
   if(it.w==null){
@@ -577,7 +625,6 @@ function renderPlanBar(){
     $("#planWhy").textContent=lastId
       ? `Последняя — №${numOf(lastId)}, ${fmt(workouts[lastId].date)}`
       : "Первая тренировка";
-    $("#loadPlan").textContent="Начать";
     $("#loadPlan").onclick=()=>loadPlan(n);
   }
   $("#planPick").innerHTML =
@@ -605,7 +652,7 @@ function showFuture(dayId){
     ${d.items.map(it=>{const c=byCode(it.code),t=computeTarget(it);
       return `<tr><td style="padding:5px 4px;border-bottom:1px solid var(--line);font-weight:800;color:var(--acc);white-space:nowrap">${esc(it.code)}</td>
       <td style="padding:5px 4px;border-bottom:1px solid var(--line)">${esc(c&&c.name||"")}${t.why?`<div class="mut">↗ ${esc(t.why)}</div>`:""}</td>
-      <td style="padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;color:var(--mut)">${esc(planTarget(t))}</td></tr>`}).join("")}
+      <td style="padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;color:var(--mut)">${planTargetHtml(t)}</td></tr>`}).join("")}
     </table>
     <div class="row" style="margin-top:12px;gap:8px"><button class="btn pri" id="futTake" style="flex:1">Взять на тренировку</button></div>`;
   $("#sheet").classList.remove("hidden");
@@ -810,12 +857,14 @@ function renderLog(){
   const box=$("#exs"), d=$("#date").value;
   $("#t-log").classList.toggle("logging",!!cur.length);
   if(activeExercise && !cur.includes(activeExercise))activeExercise=cur[0]||null;
-  if(!cur.length){box.innerHTML='<div class="card mut">Добавь упражнение через поиск ниже или выбери тренировку в «как в прошлый раз».</div>'}
+  if(!cur.length){box.innerHTML=HAVEP?'<div class="card mut">Для записи по плану нажми «Начать». Отдельное упражнение можно добавить через поиск ниже.</div>':'<div class="card mut">Добавь первое упражнение через поиск ниже.</div>'}
   else box.innerHTML=cur.map((e,i)=>{
     const c=byCode(e.code), pl=e.plan, open=e===activeExercise;
     const status=e.skipped?"Пропущено":e.rir!=null?`RIR ${e.rir} ✓`:usesRir(e)?"Указать RIR":"";
     const name=e.name||c?.name||e.code;
-    const head=`<button class="exercise-title" data-exercise="${i}" aria-expanded="${open}"><span class="ex-number">${String(i+1).padStart(2,"0")}</span><span class="ex-name">${esc(name)}<small>${esc(e.code)}${pl?" · "+esc(planTarget(pl)):""}</small></span><span class="ex-status">${esc(status)}</span><span aria-hidden="true">${open?"⌃":"⌄"}</span></button>`;
+    const originalReps=pl && !pl.programReps && !editingId && curDay
+      ? dayById(curDay)?.items.find(it=>it.code===e.code)?.reps : undefined;
+    const head=`<button class="exercise-title" data-exercise="${i}" aria-expanded="${open}"><span class="ex-number">${String(i+1).padStart(2,"0")}</span><span class="ex-name">${esc(name)}<small>${esc(e.code)}${pl?" · "+planTargetHtml(pl,originalReps):""}</small></span><span class="ex-status">${esc(status)}</span><span aria-hidden="true">${open?"⌃":"⌄"}</span></button>`;
     if(!open)return `<section class="exercise-panel">${head}</section>`;
     const last=lastSets(e.code,d), free=isFree(e), asst=!free&&isAssist(e.code);
     if(!e.sets.length)e.sets=[""];
@@ -837,7 +886,7 @@ function renderLog(){
       <div class="hint" data-lh="${i}" style="${ladHint?"":"display:none"}">${esc(ladHint)}</div>
       ${pl?.warm?`<p class="warm-line">Разминка · ${esc(pl.warm)}</p>`:""}
       ${seriesMarkup(e.code,d)}
-      <div class="row ex-links"><button class="btn sm" data-tech="${esc(e.code)}">Техника</button>${!editingId&&restFor(e.code)>0?`<button class="btn sm" data-rest="${i}">Таймер отдыха</button>`:""}</div>
+      <div class="row ex-links"><button class="btn sm" data-tech="${esc(e.code)}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"/></svg>Техника</button>${!editingId&&restFor(e.code)>0?`<button class="btn sm" data-rest="${i}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-timer"/></svg>Таймер отдыха</button>`:""}</div>
       ${pl?.why||pl?.note?`<details class="subtools"><summary>Подсказки к цели</summary><p>${esc([pl.why,pl.note].filter(Boolean).join(" "))}</p></details>`:""}
       <details class="subtools"><summary>Изменить упражнение</summary><div class="row">
       <button class="btn sm" data-addset="${i}">+ подход</button>${e.sets.length>1?`<button class="btn sm" data-rmset="${i}">− подход</button>`:""}
@@ -971,7 +1020,7 @@ $("#search").addEventListener("input",()=>{
 });
 
 /* ---------- text mode ---------- */
-$("#modeBtn").onclick=()=>{const t=$("#textMode");t.classList.toggle("hidden");$("#modeBtn").textContent=t.classList.contains("hidden")?"Ввод текстом":"Скрыть текст"};
+$("#modeBtn").onclick=()=>{const t=$("#textMode");t.classList.toggle("hidden");$("#modeBtn span").textContent=t.classList.contains("hidden")?"Ввод текстом":"Скрыть текст"};
 $("#parseBtn").onclick=()=>{
   const lines=$("#txt").value.split(/\n/).map(s=>s.trim()).filter(Boolean),bad=[];let n=0;
   for(const line of lines){
@@ -1198,7 +1247,12 @@ function syncSaveBar(){
 }
 function switchTab(t){
   curTab=t;
-  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  document.querySelectorAll(".tabs button").forEach(b=>{
+    const selected=b.dataset.t===t;
+    b.classList.toggle("on",selected);
+    if(selected)b.setAttribute("aria-current","page");
+    else b.removeAttribute("aria-current");
+  });
   ["log","plan","hist","codes","sys"].forEach(x=>$("#t-"+x).classList.toggle("hidden",x!==t));
   syncSaveBar();
   window.scrollTo(0,0);
@@ -1220,7 +1274,7 @@ function renderPlan(){
     <div class="row" style="justify-content:space-between;align-items:baseline"><b style="font-size:15px">${esc(d.name)}</b>
     ${pos>=0?`<span class="badge">№${totalCount()+1+pos} · н${progCount()+1+pos}</span>`:""}</div>
     <div class="mut" style="margin-bottom:4px">${pos===0?"следующая":(pos>0?`через ${pos} после ближайшей`:"")}${ld?` · последний раз ${fmt(ld)}`:" · ещё не делал"}</div>
-    <table>${d.items.map(it=>{const c=byCode(it.code),t=computeTarget(it);return `<tr><td>${esc(it.code)}</td><td>${esc(c&&c.name||"")}${t.why?`<div class="mut">↗ ${esc(t.why)}</div>`:""}${it.note?`<div class="mut">${esc(it.note)}</div>`:""}</td><td>${esc(planTarget(t))}</td></tr>`}).join("")}</table>
+    <table>${d.items.map(it=>{const c=byCode(it.code),t=computeTarget(it);return `<tr><td>${esc(it.code)}</td><td>${esc(c&&c.name||"")}${t.why?`<div class="mut">↗ ${esc(t.why)}</div>`:""}${it.note?`<div class="mut">${esc(it.note)}</div>`:""}</td><td>${planTargetHtml(t)}</td></tr>`}).join("")}</table>
     <div class="row" style="margin-top:10px"><button class="btn sm pri" data-load="${esc(d.id)}">Взять на тренировку</button></div></div>`}).join("");
   $("#planDays").querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{loadPlan(dayById(b.dataset.load));switchTab("log")});
   $("#planTips").innerHTML='<div class="grp">Что важно помнить</div>'+TIPS.map(t=>`<div class="tipcard"><h4>${esc(t.t)}</h4><p>${esc(t.b)}</p></div>`).join("");
