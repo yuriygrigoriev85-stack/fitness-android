@@ -164,11 +164,38 @@ main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}main.nobar{pad
 .rep-range{white-space:nowrap;font-variant-numeric:tabular-nums}
 .rep-low{color:var(--rep-low)}.rep-high{color:var(--rep-high)}
 .rep-goal{display:block;color:var(--ink);font-weight:600;margin-top:3px}
+
+.tabs [data-t="log"] .icon{width:26px;height:26px}
+.tabs [data-t="log"]{background:var(--soft-ui);color:var(--acc)}
+.tabs [data-t="log"]:not(.on){background:transparent;color:var(--mut)}
+@media(max-width:380px){.tabs button{font-size:11px}}
+#codeDirectory>summary{cursor:pointer;font-weight:650;padding:4px 0}
+#codeDirectory[open]>summary{margin-bottom:12px}
+#codeDirectory .card{background:var(--bg)}
+#t-insights h2{margin:4px 0 12px;font-size:26px;letter-spacing:-.03em}
+.periods{display:flex;gap:4px;background:var(--chip);padding:4px;border-radius:12px;margin-bottom:12px}
+.periods button{flex:1;background:none;color:var(--mut);border:0;border-radius:8px;min-height:40px;font-weight:600}
+.periods [aria-pressed="true"]{background:var(--acc);color:var(--card)}
+#insightsBody .card{padding:14px}
+#insightsBody h3{margin:0 0 10px;font-size:17px}
+#insightsBody p{margin:6px 0}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.metrics strong{display:block;color:var(--acc);font-size:clamp(23px,6vw,32px);line-height:1.15;font-variant-numeric:tabular-nums}
+.metrics span,.measure span{color:var(--mut);font-size:12px}
+.measures{display:grid;gap:8px}
+.measure{display:grid;grid-template-columns:minmax(65px,1fr) minmax(50px,2fr) auto;align-items:center;gap:8px;font-size:13px}
+.measure b{min-width:24px;text-align:right;font-variant-numeric:tabular-nums}
+.track{height:8px;border-radius:6px;background:var(--chip);overflow:hidden}
+.track i{display:block;height:100%;border-radius:inherit;background:var(--acc)}
+#progressCode{width:100%;margin-bottom:6px}
+#repTrend{margin-top:8px}
+#repTrend strong{font-size:18px}
 </style>
 </head>
 <body>
 <svg class="icon-defs" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
-<symbol id="icon-log" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3v3m6-3v3M9 11h6m-6 4h4"/></symbol>
+<symbol id="icon-home" viewBox="0 0 24 24"><path d="m2.5 10.5 9.5-8 9.5 8M5 9v12h5v-7h4v7h5V9"/></symbol>
+<symbol id="icon-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-4m5 4V8m5 8V5"/></symbol>
 <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h2m4 0h2"/></symbol>
 <symbol id="icon-history" viewBox="0 0 24 24"><path d="M3 5v5h5m-4.5-1a9 9 0 1 1 .8 8M12 7v5l3 2"/></symbol>
 <symbol id="icon-tag" viewBox="0 0 24 24"><path d="M3 4h9l9 9-8 8-10-10z"/><circle cx="7.5" cy="8" r="1"/></symbol>
@@ -183,10 +210,10 @@ main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}main.nobar{pad
 <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
 </defs></svg>
 <header><nav class="tabs" aria-label="Разделы дневника">
-<button data-t="log" class="on" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-log"/></svg>Запись</button>
 <button data-t="plan"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-calendar"/></svg>План</button>
 <button data-t="hist"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-history"/></svg>История</button>
-<button data-t="codes"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-tag"/></svg>Коды</button>
+<button data-t="log" class="on" aria-current="page" aria-label="Главная" title="Главная"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-home"/></svg></button>
+<button data-t="insights"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chart"/></svg>Статистика</button>
 <button data-t="sys"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-data"/></svg>Данные</button>
 </nav></header>
 <main>
@@ -245,7 +272,17 @@ main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}main.nobar{pad
   <div id="hist"></div>
 </section>
 
-<section id="t-codes" class="hidden">
+<section id="t-insights" class="hidden" aria-labelledby="insightsTitle">
+  <h2 id="insightsTitle">Статистика</h2>
+  <div class="periods" aria-label="Период статистики" role="group">
+    <button data-period="28" aria-pressed="true">28 дней</button>
+    <button data-period="84" aria-pressed="false">84 дня</button>
+    <button data-period="all" aria-pressed="false">Всё время</button>
+  </div>
+  <div id="insightsBody"></div>
+</section>
+<section id="t-sys" class="hidden">
+  <details class="card" id="codeDirectory"><summary><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-tag"/></svg>Коды упражнений</summary>
   <div class="card">
     <h3>Новый код</h3>
     <div class="row">
@@ -260,9 +297,7 @@ main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}main.nobar{pad
     <div id="codeMsg" class="mut" style="margin-top:6px"></div>
   </div>
   <div id="codeList"></div>
-</section>
-
-<section id="t-sys" class="hidden">
+  </details>
   <div id="tipToggle"></div>
   <div class="card">
     <h3>Резервная копия</h3>
@@ -308,6 +343,7 @@ main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}main.nobar{pad
 <div class="toast" id="toast"></div>
 <div class="sheet hidden" id="sheet"><div class="sheetin" id="sheetIn"></div></div>
 
+<script src="insights.js"></script>
 <script src="migration.js"></script>
 <script src="program.js"></script>
 <script>
@@ -1013,9 +1049,9 @@ $("#search").addEventListener("input",()=>{
   r.classList.remove("hidden");
   r.querySelectorAll("[data-add]").forEach(d=>d.onclick=()=>addEx(d.dataset.add));
   r.querySelector("[data-new]").onclick=()=>{
-    const v=$("#search").value.trim(); switchTab("codes");
+    const v=$("#search").value.trim(); switchTab("sys"); $("#codeDirectory").open=true;
     if(/^[A-Za-zА-Яа-яЁё]{1,5}$/.test(v))$("#nCode").value=v.toUpperCase(); else $("#nName").value=v;
-    $("#codeMsg").textContent="После добавления вернись на «Запись» — код появится в поиске.";
+    $("#codeMsg").textContent="После добавления нажми на домик. Новый код появится в поиске.";
   };
 });
 
@@ -1253,7 +1289,8 @@ function switchTab(t){
     if(selected)b.setAttribute("aria-current","page");
     else b.removeAttribute("aria-current");
   });
-  ["log","plan","hist","codes","sys"].forEach(x=>$("#t-"+x).classList.toggle("hidden",x!==t));
+  ["log","plan","hist","insights","sys"].forEach(x=>$("#t-"+x).classList.toggle("hidden",x!==t));
+  if(t==="insights")renderInsights();
   syncSaveBar();
   window.scrollTo(0,0);
 }

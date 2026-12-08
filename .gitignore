@@ -3,6 +3,7 @@
 !.nojekyll
 !index.html
 !migration.js
+!insights.js
 !program.js
 !sw.js
 !manifest.json
