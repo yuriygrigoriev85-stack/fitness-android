@@ -234,6 +234,9 @@ main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}main.nobar{pad
 <button data-t="insights"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chart"/></svg>Статистика</button>
 <button data-t="sys"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-data"/></svg>Данные</button>
 </nav></header>
+<div id="pwaUpdate" role="status" hidden style="max-width:640px;margin:8px auto;padding:10px 12px;background:var(--acc2);color:var(--ink)">
+  Доступно обновление. Закончи запись, закрой все окна дневника и открой его снова. Данные сохранятся.
+</div>
 <main>
 <div id="sync"><span id="syncL"><span class="dot"></span>Загрузка…</span></div>
 
@@ -1331,9 +1334,40 @@ try{
 }catch{}
 
 if("serviceWorker" in navigator){
-  navigator.serviceWorker.register("sw.js")
-    .then(()=>{$("#swMsg").innerHTML='<span class="ok">Офлайн-режим включён: страница открывается без сети.</span>'})
-    .catch(()=>{$("#swMsg").textContent="Офлайн-запуск страницы недоступен в этом браузере, но данные всё равно хранятся на телефоне."});
+  const status = $("#swMsg");
+  const notice = $("#pwaUpdate");
+  navigator.serviceWorker.register("sw.js", {updateViaCache: "none"})
+    .then(reg => {
+      function showWaiting(){
+        if(reg.waiting && navigator.serviceWorker.controller){
+          notice.hidden = false;
+          status.textContent = "Обновление готово. Закрой все окна дневника и открой его снова.";
+        }
+      }
+      function watch(worker){
+        if(!worker)return;
+        worker.addEventListener("statechange", showWaiting);
+        showWaiting();
+      }
+      watch(reg.installing);
+      reg.addEventListener("updatefound", () => watch(reg.installing));
+      navigator.serviceWorker.ready.then(() => {
+        status.textContent = "Офлайн-режим готов.";
+        showWaiting();
+      });
+      let lastCheck = -Infinity;
+      function checkUpdate(){
+        if(document.hidden || !navigator.onLine || Date.now() - lastCheck < 30000)return;
+        lastCheck = Date.now();
+        reg.update().catch(() => {}); // Keep using the installed release.
+        showWaiting();
+      }
+      document.addEventListener("visibilitychange", checkUpdate);
+      window.addEventListener("online", checkUpdate);
+      window.addEventListener("focus", checkUpdate);
+      checkUpdate();
+    })
+    .catch(()=>{status.textContent="Офлайн-запуск страницы недоступен в этом браузере, но данные всё равно хранятся на телефоне."});
 }else $("#swMsg").textContent="Офлайн-запуск страницы недоступен в этом браузере, но данные всё равно хранятся на телефоне.";
 
 
