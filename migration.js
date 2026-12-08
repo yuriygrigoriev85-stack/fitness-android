@@ -85,8 +85,14 @@ function mergeHistory(localWorkouts, localCodes, data) {
       workouts[id] = incoming; added++;
     } else conflicts++;
   }
-  for (const code of data.codes) {
-    if (!catalog.has(code.code)) { catalog.set(code.code, code); newCodes++; }
+  for (const {previousName, ...code} of data.codes) {
+    const local = catalog.get(code.code);
+    if (!local) {
+      catalog.set(code.code, code);
+      newCodes++;
+    } else if (typeof previousName === "string" && local.name === previousName) {
+      catalog.set(code.code, {...local, name: code.name});
+    }
   }
   return {workouts, codes: [...catalog.values()], added, conflicts, newCodes};
 }
