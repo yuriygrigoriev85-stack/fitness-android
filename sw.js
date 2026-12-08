@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "fitness-android-v9";
+const CACHE = "fitness-android-v10";
 const ASSETS = ["./", "./index.html", "./program.js", "./insights.js", "./migration.js", "./manifest.json", "./icon-192.png", "./icon-512.png","./icon-maskable.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));

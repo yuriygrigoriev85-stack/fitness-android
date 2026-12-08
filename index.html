@@ -209,6 +209,18 @@ main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}main.nobar{pad
 .plot-dot{fill:var(--acc)}.plot-marker{stroke:var(--acc);stroke-width:3;fill:var(--card)}
 .share-meter{display:block;background:var(--chip);height:5px;border-radius:4px;overflow:hidden;margin:5px 0}
 .share-meter i{display:block;background:var(--acc);height:100%}
+
+.trend-views{display:flex;gap:4px;padding:3px;margin:9px 0;background:var(--chip);border-radius:10px}
+.trend-views button{flex:1;padding:6px 2px;min-height:42px;border:0;border-radius:8px;background:transparent;color:var(--mut);font-weight:600}
+.trend-views [aria-pressed="true"]{background:var(--card);color:var(--acc)}
+.month-row,.month-missing{border-top:1px solid var(--line);margin-top:5px}
+.month-row summary{cursor:pointer;list-style:none;padding:9px 1px;display:grid;gap:5px}
+.month-row summary::-webkit-details-marker{display:none}
+.month-heading,.month-missing{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.month-heading b::first-letter,.month-missing b::first-letter{text-transform:uppercase}
+.month-change,.month-missing{font-size:13px;color:var(--mut)}
+.month-change::after{content:"⌄";float:right}.month-row[open] .month-change::after{content:"⌃"}
+.month-missing{padding:10px 0}
 </style>
 </head>
 <body>

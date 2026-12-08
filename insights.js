@@ -109,6 +109,7 @@ function activityRows(sessions, start, end) {
 }
 
 let chosenLoad;
+let trendView = "sessions";
 
 function loadLabel(weight) {
   if (weight === null) return "Вес не указан";
@@ -121,7 +122,49 @@ function signedPercent(value) {
   return (rounded > 0 ? "+" : "") + rounded.toLocaleString("ru-RU") + "%";
 }
 
-function renderRepTrend(visits) {
+function monthStart(date, offset = 0) {
+  const d = new Date(date.slice(0,7) + "-01T00:00:00Z");
+  d.setUTCMonth(d.getUTCMonth() + offset);
+  return d.toISOString().slice(0,10);
+}
+
+function drawMonthlyProgress(visits, weight, start, end) {
+  const byMonth = new Map();
+  for (const visit of visits) {
+    if (!visit.loads.has(weight)) continue;
+    const month = monthStart(visit.date);
+    const reps = visit.loads.get(weight);
+    const best = byMonth.get(month) || {reps: 0, date: "", count: 0};
+    best.count++;
+    if (reps > best.reps) {
+      best.reps = reps;
+      best.date = visit.date;
+    }
+    byMonth.set(month, best);
+  }
+  const rows = [];
+  for (let month = monthStart(start); month <= end; month = monthStart(month, 1)) {
+    const best = byMonth.get(month), prev = byMonth.get(monthStart(month, -1));
+    rows.push({month, best, prev});
+  }
+  const peak = rows.reduce((max,r) => Math.max(max, r.best?.reps || 0), 1);
+  const formatMonth = new Intl.DateTimeFormat("ru-RU", {month:"long",year:"numeric",timeZone:"UTC"});
+  const lines = rows.reverse().map(({month,best,prev}) => {
+    const name = esc(formatMonth.format(new Date(month)));
+    if (!best) return '<div class="month-missing"><b>' + name + '</b><span>Нет записи</span></div>';
+    const diff = prev ? best.reps - prev.reps : null;
+    const growth = prev ? (diff > 0 ? "+" : "") + diff + " повт. · " + signedPercent(100 * diff / prev.reps) : "Нет сравнения";
+    const baseline = prev ? "Прошлый месяц · " + prev.reps + " повт. (" + fmt(prev.date) + ")." : "В предыдущем календарном месяце с выбранным весом записей нет.";
+    return '<details class="month-row"><summary><span class="month-heading"><b>' + name + '</b><strong>' + best.reps + ' повт.</strong></span>' +
+      '<span class="track" aria-hidden="true"><i style="width:' + Math.round(100 * best.reps / peak) + '%"></i></span>' +
+      '<span class="month-change">' + growth + '</span></summary><p class="mut">Лучший подход · ' + fmt(best.date) +
+      '. Тренировок с таким весом · ' + best.count + '. ' + baseline + '</p></details>';
+  });
+  $("#repPlot").innerHTML = '<p class="mut">Лучший подход за календарный месяц. Прирост — к предыдущему месяцу при том же весе. Текущий месяц показан по ' +
+    esc(fmt(end)) + '.</p>' + lines.join("");
+}
+
+function renderRepTrend(visits, monthlyVisits, start, end) {
   const box = $("#repTrend");
   const counts = new Map();
   for (const visit of visits) {
@@ -132,12 +175,23 @@ function renderRepTrend(visits) {
   const preferred = recent.find(w => counts.get(w) > 1);
   const selected = counts.has(chosenLoad) ? chosenLoad : preferred !== undefined ? preferred : recent[0];
   const options = weights.map((w,i) => '<option value="' + i + '"' + (w === selected ? ' selected' : '') + '>' + loadLabel(w) + '</option>');
-  box.innerHTML = '<label class="chart-filter">Вес для сравнения <select id="chartLoad">' + options.join("") + '</select></label><div id="repPlot"></div>';
+  box.innerHTML = '<label class="chart-filter">Вес для сравнения <select id="chartLoad">' + options.join("") + '</select></label>' +
+    '<div class="trend-views" role="group" aria-label="График прогресса"><button data-trend="sessions">По тренировкам</button><button data-trend="months">По месяцам</button></div><div id="repPlot"></div>';
+  function redraw() {
+    const weight = weights[Number($("#chartLoad").value)];
+    box.querySelectorAll("[data-trend]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.trend === trendView)));
+    if (trendView === "months") drawMonthlyProgress(monthlyVisits(), weight, start, end);
+    else drawRepPlot(visits, weight);
+  }
+  box.querySelectorAll("[data-trend]").forEach(b => b.onclick = () => {
+    trendView = b.dataset.trend;
+    redraw();
+  });
   $("#chartLoad").onchange = e => {
     chosenLoad = weights[Number(e.target.value)];
-    drawRepPlot(visits, chosenLoad);
+    redraw();
   };
-  drawRepPlot(visits, selected);
+  redraw();
 }
 
 function drawRepPlot(visits, weight) {
@@ -257,11 +311,23 @@ function renderInsights() {
       '<p class="mut">Каждый подход отнесён к одной группе из справочника упражнений.</p></div>' : '') +
     '<div class="card"><h3>Запас повторений</h3>' + rir + (f.withTarget ? '<p>Попаданий точно в плановый RIR · <b>' + f.onTarget + ' из ' + f.withTarget + '</b></p>' : '') + '</div>';
   const selector = $("#progressCode");
-  if (selector) renderRepTrend(f.progress.get(progressCode));
+  // Include full calendar months and a baseline for the first visible month.
+  let calendarProgress;
+  function showExercise() {
+    const monthlyVisits = () => {
+      if (!calendarProgress) {
+        const since = monthStart(start,-1);
+        calendarProgress = exerciseFigures(all.filter(w => w.date >= since)).progress;
+      }
+      return calendarProgress.get(progressCode) || [];
+    };
+    renderRepTrend(f.progress.get(progressCode), monthlyVisits, start, end);
+  }
+  if (selector) showExercise();
   if (selector) selector.onchange = () => {
     progressCode = selector.value;
     chosenLoad = undefined;
-    renderRepTrend(f.progress.get(progressCode));
+    showExercise();
   };
 }
 
