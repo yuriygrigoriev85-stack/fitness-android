@@ -38,7 +38,6 @@ button{font:inherit;font-family:inherit;cursor:pointer}
 .chip{display:inline-block;background:var(--chip);border-radius:999px;padding:6px 12px;margin:3px 4px 3px 0;border:0;color:var(--ink);font-size:14px}
 .chip b{margin-right:4px}
 .chip.done{background:var(--acc2);color:var(--acc)}
-.daycard.done{border-color:var(--ok)}
 .mut{color:var(--mut);font-size:13px}
 .ex-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .code{font-weight:800;color:var(--acc);min-width:44px}
@@ -78,29 +77,12 @@ button{font:inherit;font-family:inherit;cursor:pointer}
 .tipcard{border:1px solid var(--acc);background:var(--acc2);border-radius:14px;padding:12px;margin-bottom:10px}
 .tipcard h4{margin:0 0 4px;font-size:14px}
 .tipcard p{margin:0;font-size:13px;color:var(--ink);opacity:.85}
-.carousel{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:10px -12px 0;padding:2px 12px 8px;-webkit-overflow-scrolling:touch}
-.carousel::-webkit-scrollbar{display:none}
-.wcard{flex:0 0 132px;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 10px;text-align:left;color:var(--ink)}
-.wcard .no{font-size:11px;color:var(--mut);display:flex;justify-content:space-between;align-items:baseline;gap:4px}
-.wcard .nm{font-weight:700;font-size:13px;margin:3px 0 2px;line-height:1.25}
-.wcard .sub{font-size:11px;color:var(--mut)}
-.wcard.done{background:var(--acc2);border-color:var(--acc)}
-.wcard.done .nm{color:var(--acc)}
-.wcard.next{border-color:var(--acc);border-width:2px;padding:8px 9px}
-.wcard.cur{outline:2px solid var(--acc);outline-offset:1px}
-.wcard .nbadge{background:var(--acc);color:var(--card);border-radius:5px;padding:0 4px;font-size:10px;font-weight:800}
-.wsep{flex:0 0 1px;background:var(--line);margin:4px 2px;align-self:stretch}
 .stale{border:1px solid var(--warn);background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .stale b{color:var(--warn)}
 .daybtn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px;margin-bottom:8px;color:var(--ink)}
 .daybtn.next{border-color:var(--acc);background:var(--acc2)}
 .daybtn b{display:block;font-size:15px;margin-bottom:2px}
 .daybtn span{font-size:13px;color:var(--mut)}
-.ptab{font-size:14px;line-height:1.5}
-.ptab table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
-.ptab td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}
-.ptab td:first-child{font-weight:800;color:var(--acc);white-space:nowrap}
-.ptab td:last-child{text-align:right;color:var(--mut)}
 .x{border:0;background:none;color:var(--mut);font-size:20px;padding:4px 8px}
 .hint{margin-top:6px;font-size:13px;color:var(--mut)}
 .hint button{border:0;background:var(--acc2);color:var(--acc);border-radius:8px;padding:4px 8px;font-size:13px;font-weight:600;margin-left:4px}
@@ -135,9 +117,8 @@ h3{margin:4px 0 8px;font-size:15px}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent-ui:#a6c1ff;--soft-ui:#25354d;--screen:#111a28;--paper:#192537;--ui-ink:#e7edf9;--ui-muted:#b2c1d6;--ui-line:#40516b}}
 :root[data-theme="dark"]{--accent-ui:#a6c1ff;--soft-ui:#25354d;--screen:#111a28;--paper:#192537;--ui-ink:#e7edf9;--ui-muted:#b2c1d6;--ui-line:#40516b}
 body{--bg:var(--screen);--card:var(--paper);--ink:var(--ui-ink);--mut:var(--ui-muted);--line:var(--ui-line);--acc:var(--accent-ui);--acc2:var(--soft-ui);--chip:var(--soft-ui)}
-#planBar{background:var(--soft-ui);border-radius:16px}#planNext{font-size:clamp(18px,4.7vw,23px);line-height:1.2;letter-spacing:-.03em}.queue-menu{margin-top:8px}.queue-menu summary,.subtools summary,.previous summary,.session-guide summary,.history-day summary,.history-ex summary{cursor:pointer;padding:9px 0}
-.queue-menu summary,.subtools summary,.session-guide summary,.previous summary{font-size:14px;color:var(--ui-muted)}
-.logging #planBar{padding:10px 14px}.logging #planWhy{display:none}.logging #planBar .queue-menu summary{padding:4px 0}.logging #planBar .queue-menu{margin-top:4px}
+.subtools summary,.previous summary,.session-guide summary,.history-day summary,.history-ex summary{cursor:pointer;padding:9px 0}
+.subtools summary,.session-guide summary,.previous summary{font-size:14px;color:var(--ui-muted)}
 .session-guide{margin:10px 0}.exercise-panel{border:1px solid var(--ui-line);border-radius:15px;background:var(--paper);margin:8px 0;scroll-margin-top:58px}.exercise-panel.expanded{border-color:var(--accent-ui)}
 .exercise-title{width:100%;border:0;background:transparent;color:var(--ink);padding:14px 12px;display:grid;grid-template-columns:24px minmax(0,1fr) auto 12px;align-items:center;text-align:left;gap:7px}.ex-number{font-variant-numeric:tabular-nums;font-size:12px;color:var(--mut)}.ex-name{font-weight:700;line-height:1.2}.expanded .ex-name{font-size:clamp(17px,4.8vw,22px);letter-spacing:-.025em}.ex-name small{display:block;color:var(--mut);margin-top:5px;font-weight:450;font-size:12px}.ex-status{font-size:11px;color:var(--acc)}
 .exercise-body{border-top:1px solid var(--line);padding:12px 14px 6px}.rirrow{margin:0 0 12px;gap:6px}.rirrow .lab{font-size:14px;color:var(--ink)}.rirrow .qbtn{width:32px;height:32px}.ratings{width:100%;display:flex;gap:6px}.ratings>*{flex:1;min-width:0;max-width:70px;height:44px;border-radius:8px;padding:4px}.ratings .on{background:var(--acc);color:var(--paper)}.section-label,.warm-line,.history-sets>div{display:flex;align-items:baseline;gap:8px}.section-label{font-size:16px;font-weight:700}.section-label small,.warm-line,.history-sets span{font-size:12px;font-weight:400;color:var(--mut)}.sets{display:flex;flex-direction:column;gap:4px;margin:6px 0}.setg{display:grid;grid-template-columns:32px 1fr 16px 1fr;align-items:center;gap:3px;margin:0;padding:2px 6px;background:var(--bg)}.setg .setn{text-align:center}.setg input{width:100%;font-size:17px;font-variant-numeric:tabular-nums;min-height:44px}.setg.pre{opacity:1;border:1px solid var(--line)}.previous{background:var(--soft-ui);padding:2px 12px;border-radius:10px;margin:8px 0}.previous summary strong{display:block;color:var(--ink);font-size:18px;letter-spacing:-.03em;margin:4px 0}.spark-label{font-size:12px;color:var(--mut);margin:8px 0}.spark{display:flex;gap:9px;justify-content:space-around;align-items:end;padding-bottom:12px}.spark>div{display:grid;justify-items:center;gap:3px}.spark i{background:var(--acc);width:22px;border-radius:3px 3px 0 0}.spark small{font-size:10px;color:var(--mut)}.ex-links{margin-top:8px}.ex-links button{min-height:40px}.subtools .row{padding-bottom:10px}.history-day summary>small,.history-day summary>b,.history-ex summary small{display:block}.history-day>summary>b{font-size:18px}.history-day>summary small,.history-day>summary span,.history-ex small{color:var(--mut);font-size:12px}.history-ex{border-top:1px solid var(--line);padding:2px 0}.history-ex summary{font-weight:600}.history-sets>div{justify-content:space-between;border-top:1px solid var(--line);padding:7px 4px}.history-content>.row{margin-top:10px}.savebar .in #clearBtn{flex:0 0 auto}.btn:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -190,6 +171,28 @@ main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}main.nobar{pad
 #progressCode{width:100%;margin-bottom:6px}
 #repTrend{margin-top:8px}
 #repTrend strong{font-size:18px}
+
+.tabs{display:grid;grid-template-columns:2fr 1fr 1fr 1fr}
+#planBar{background:none}.plan-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:12px 0 8px}
+.plan-heading h2{margin:0;font-size:20px;letter-spacing:-.02em}
+.plan-slot{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 6px;padding:0 12px}
+.plan-slot:first-child{border-color:var(--acc)}
+.plan-day>summary{cursor:pointer;padding:11px 0;list-style:none;display:grid;grid-template-columns:1fr auto;align-items:center}
+.plan-day>summary::after{content:"⌄";color:var(--acc);grid-column:2;grid-row:1 / 3}
+.plan-day[open]>summary::after{content:"⌃"}
+.plan-day summary small{color:var(--mut);font-size:12px}
+.plan-day summary b{grid-column:1;font-size:16px}
+.plan-day ol{margin:0;padding:0 0 0 24px}
+.plan-day li{border-top:1px solid var(--line);padding:7px 2px}
+.plan-day li::marker{font-size:12px;color:var(--mut)}
+.plan-day li small{display:block;color:var(--mut);margin-top:3px;line-height:1.35}
+.plan-day .btn{margin:4px 0 12px}
+#planBar .active-day{padding:10px 12px;margin-bottom:8px;background:var(--soft-ui)}
+.active-day h3{margin:0}.active-day>details>summary{padding:8px 0;cursor:pointer}
+#planBar .start-next{margin:0 0 8px}
+.progress-line{padding:8px 0;border-top:1px solid var(--line);display:grid;gap:2px}
+.progress-line small,.progress-overview p{color:var(--mut)}
+.progress-overview summary{cursor:pointer;padding:8px 0}
 </style>
 </head>
 <body>
@@ -210,7 +213,6 @@ main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}main.nobar{pad
 <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
 </defs></svg>
 <header><nav class="tabs" aria-label="Разделы дневника">
-<button data-t="plan"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-calendar"/></svg>План</button>
 <button data-t="hist"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-history"/></svg>История</button>
 <button data-t="log" class="on" aria-current="page" aria-label="Главная" title="Главная"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-home"/></svg></button>
 <button data-t="insights"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chart"/></svg>Статистика</button>
@@ -229,13 +231,7 @@ main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}main.nobar{pad
   </div>
 
   <div id="staleBox"></div>
-  <div class="card" id="planBar">
-    <div class="row" style="justify-content:space-between;gap:8px">
-      <div style="min-width:0"><div class="mut" id="planLead">Следующая</div><div id="planNext" style="font-weight:700"></div><div class="mut" id="planWhy" style="margin-top:2px"></div></div>
-      <button class="btn pri sm" id="loadPlan"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-play"/></svg>Начать</button>
-    </div>
-    <details class="queue-menu"><summary><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-list"/></svg>Очередь тренировок</summary><div class="carousel" id="planPick"></div></details>
-  </div>
+  <div id="planBar"></div>
   <div id="deloadBox"></div>
 
 
@@ -247,24 +243,12 @@ main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}main.nobar{pad
   </div>
 
   <div id="exs"></div>
-  <details class="session-guide"><summary><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"/></svg>Разминка и подсказки</summary><div id="warmBox"></div><div id="tipBox"></div></details>
+  <details class="session-guide"><summary><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"/></svg>Разминка и подсказки</summary><div id="warmBox"></div><div id="tipBox"></div><details id="allTips"><summary>Все подсказки программы</summary><div id="planTips"></div></details></details>
 
   <div class="card">
     <input id="search" placeholder="Добавить: код или название" style="width:100%" autocomplete="off">
     <div id="results" class="list hidden"></div>
   </div>
-</section>
-
-<section id="t-plan" class="hidden">
-  <div class="card ptab">
-    <h3>Как это устроено</h3>
-    <p style="margin:0 0 8px">Дни программы стоят в очереди. Когда сохраняешь тренировку, этот день переходит в конец. Остальные дни сохраняют свои места.</p>
-    <p style="margin:0 0 8px">Ориентир программы — четыре занятия в неделю. После перерыва продолжай с первого дня в очереди.</p>
-    <p style="margin:0" class="mut">Можно взять любой день. Если грудь стоит первой, а сегодня ты сделал ноги, следующей останется грудь.</p>
-  </div>
-  <div id="planWeek"></div>
-  <div id="planDays"></div>
-  <div id="planTips"></div>
 </section>
 
 <section id="t-hist" class="hidden">
@@ -588,7 +572,7 @@ async function loadPlan(day){
     const sets=Array(pl.sets).fill(f);
     return {code:it.code,sets,plan:pl,pre:!!f}});
   curDay=day.id; activeExercise=cur[0]||null; swapFor=null; renderLog(); renderPlanBar(); renderDeload(); renderWarm(); saveDraft();
-
+  $("#exs").scrollIntoView({block:"start"});
 }
 const PROG_START=PROGRAM?.startedAt || "";
 function ascIds(){return sortedIds().slice().reverse()}
@@ -622,79 +606,65 @@ function upcomingDays(selectedId){
   }
   return queue;
 }
-function wcardPast(id){
-  const w=workouts[id], d=w.planDay?dayById(w.planDay):null;
-  const pn=progNoOf(id), wn=weekNoOf(id);
-  return `<button class="wcard done" data-past="${esc(id)}">
-    <div class="no"><span>№${numOf(id)}</span>${pn?`<span class="nbadge">н${pn}</span>`:""}</div>
-    <div class="nm">${esc(d?d.name:"своя тренировка")}</div>
-    <div class="sub">${fmt(w.date)}${wn?` · ${wn}-я на неделе`:""}</div></button>`;
-}
-function wcardFuture(day,k,curSel,baseNo,basePn){
-  const no=baseNo+k, pn=basePn+k;
-  const cls="wcard"+(k===0?" next":"")+(curSel?" cur":"");
-  return `<button class="${cls}" data-fut="${esc(day.id)}">
-    <div class="no"><span>№${no}</span><span class="nbadge">н${pn}</span></div>
-    <div class="nm">${esc(day.name)}</div>
-    <div class="sub">${k===0?(curSel?"взята сейчас":"следующая"):"по плану"}</div></button>`;
-}
 function renderPlanBar(){
-  if(!HAVEP){$("#planBar").classList.add("hidden");return}
-  const past=sortedIds().filter(i=>i!==autoId).slice(0,4).reverse();   // свою незавершённую в «прошлые» не кладём
-  const fut=upcomingDays(curDay).slice(0,4);
-  const live=autoId&&workouts[autoId];                                   // уже легла автозаписью — номер у неё свой
-  const nextNo=live?numOf(autoId):totalCount()+1;
-  const nextPn=live?(progNoOf(autoId)||progCount()+1):progCount()+1;
-
-  if(curDay){
-    const d=dayById(curDay);
-    $("#planLead").textContent=`Тренировка №${nextNo} · ${curDay}`;
-    $("#planNext").textContent=d?d.name:curDay;
-    $("#planWhy").textContent=`Упражнений: ${cur.length}`;
-    $("#loadPlan").hidden=true;
-  }else{
-    $("#loadPlan").hidden=false;
-    const n=fut[0];
-    $("#planLead").textContent="Следующая";
-    $("#planNext").textContent=n?`№${nextNo} · н${nextPn} — ${n.name}`:`№${nextNo}`;
-    const lastId=sortedIds()[0];
-    $("#planWhy").textContent=lastId
-      ? `Последняя — №${numOf(lastId)}, ${fmt(workouts[lastId].date)}`
-      : "Первая тренировка";
-    $("#loadPlan").onclick=()=>loadPlan(n);
+  const box=$("#planBar");
+  if(!HAVEP){
+    box.innerHTML='<div class="card mut">Чтобы увидеть плановые тренировки, загрузи персональный JSON в разделе «Данные».</div>';
+    return;
   }
-  $("#planPick").innerHTML =
-      past.map(wcardPast).join("")
-    + (past.length&&fut.length?'<div class="wsep"></div>':"")
-    + fut.map((d,k)=>wcardFuture(d,k,curDay===d.id&&k===0,nextNo,nextPn)).join("")
-    + (curDay?'<button class="wcard" id="dropDay"><div class="no">&nbsp;</div><div class="nm">Убрать план</div><div class="sub">писать свободно</div></button>':"");
+  const queue=upcomingDays(curDay);
+  if(!queue.length){box.innerHTML="";return}
+  const inSession=cur.length>0;
+  box.dataset.active=String(inSession);
+  const sameSession=box.dataset.session===(curDay||"");
+  const wasOpen=sameSession && box.querySelector(".active-day>details")?.open;
+  box.dataset.session=curDay||"";
+  const expanded=new Set([...box.querySelectorAll(".plan-day[open]")].map(el=>el.dataset.day));
+  const liveId=editingId||autoId;
+  const base=liveId&&workouts[liveId]?numOf(liveId):totalCount()+1;
+  const start='<button id="loadPlan" class="btn pri sm start-next"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg>Начать тренировку</button>';
+  const list=queue.map((day,i)=>{
+    const selected=day.id===curDay;
+    const label=selected?"В записи":i===0?"Следующая":"По плану";
+    return `<div class="plan-slot"><details class="plan-day" data-day="${esc(day.id)}" ${expanded.has(day.id)?"open":""}>
+      <summary><small>${label} · ${esc(day.id)} · упражнений: ${day.items.length}</small><b>${esc(day.name)}</b></summary>
+      <div class="day-content"></div></details>${!inSession && i===0 ? start : ""}</div>`;
+  }).join("");
+  const week=Object.values(workouts).filter(w=>!w.prov && w.date>=weekStart() && w.date<=today()).length;
+  const heading=`<div class="plan-heading"><h2>Плановые тренировки</h2><small class="mut">За неделю · ${week} из 4</small></div>`;
 
-  $("#planPick").querySelectorAll("[data-fut]").forEach(b=>b.onclick=()=>showFuture(b.dataset.fut));
-  $("#planPick").querySelectorAll("[data-past]").forEach(b=>b.onclick=()=>showPast(b.dataset.past));
-  const dd=$("#dropDay"); if(dd)dd.onclick=()=>{curDay=null;cur.forEach(e=>delete e.plan);renderLog();renderPlanBar();renderWarm();saveDraft()};
-  const el=$("#planPick"); if(el)el.scrollLeft=Math.max(0,past.length*140-70);
+  if(inSession){
+    const active=dayById(curDay);
+    box.innerHTML=`<div class="card active-day"><small class="mut">Тренировка №${base}</small><h3>${esc(active?.name||"Своя тренировка")}</h3>
+      <details ${wasOpen?"open":""}><summary>Плановые тренировки</summary>${list}
+      ${curDay?'<button class="btn sm" id="dropDay">Продолжить без плана</button>':""}</details></div>`;
+  }else{
+    box.innerHTML=heading+'<div>'+list+'</div>';
+    $("#loadPlan").onclick=()=>loadPlan(queue[0]);
+  }
+  box.querySelectorAll(".plan-day").forEach(el=>{
+    const fill=()=>{
+      const content=el.querySelector(".day-content");
+      if(!el.open||content.childElementCount)return;
+      const day=dayById(el.dataset.day);
+      content.innerHTML='<ol>'+day.items.map(it=>{
+        const target=computeTarget(it);
+        return `<li><b>${esc(byCode(it.code)?.name||it.code)}</b><small>${esc(it.code)} · ${planTargetHtml(target)}</small>
+          ${it.note||target.why?`<small>${esc([it.note,target.why].filter(Boolean).join(" "))}</small>`:""}</li>`;
+      }).join("")+'</ol>';
+      if(day.id!==curDay && (inSession || day!==queue[0])){
+        const button=document.createElement("button");
+        button.className="btn sm pri";button.textContent="Начать эту тренировку";
+        button.onclick=()=>loadPlan(day);
+        content.append(button);
+      }
+    };
+    el.ontoggle=fill;fill();
+  });
+  const drop=$("#dropDay");
+  if(drop)drop.onclick=()=>{curDay=null;cur.forEach(e=>delete e.plan);renderLog();renderPlanBar();renderWarm();saveDraft()};
 }
-/* предпросмотр будущей — только чтение, черновик не создаётся */
-function showFuture(dayId){
-  const d=dayById(dayId); if(!d)return;
-  const fut=upcomingDays(curDay), k=fut.findIndex(x=>x.id===dayId);
-  const live=autoId&&workouts[autoId];
-  const no=(live?numOf(autoId):totalCount()+1)+k, pn=(live?(progNoOf(autoId)||progCount()+1):progCount()+1)+k;
-  $("#sheetIn").innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start">
-      <div><h3>№${no} · н${pn} — ${esc(d.name)}</h3><div class="mut">${k===0?"следующая по программе":"через "+k+" после ближайшей"}</div></div>
-      <button class="btn sm ghost" id="sheetX">Закрыть</button></div>
-    <p class="mut" style="margin:8px 0 0;font-size:13px">Это просмотр. Запись не создаётся, пока не нажмёшь «Взять на тренировку».</p>
-    <table class="ptab" style="width:100%;border-collapse:collapse;margin-top:8px">
-    ${d.items.map(it=>{const c=byCode(it.code),t=computeTarget(it);
-      return `<tr><td style="padding:5px 4px;border-bottom:1px solid var(--line);font-weight:800;color:var(--acc);white-space:nowrap">${esc(it.code)}</td>
-      <td style="padding:5px 4px;border-bottom:1px solid var(--line)">${esc(c&&c.name||"")}${t.why?`<div class="mut">↗ ${esc(t.why)}</div>`:""}</td>
-      <td style="padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;color:var(--mut)">${planTargetHtml(t)}</td></tr>`}).join("")}
-    </table>
-    <div class="row" style="margin-top:12px;gap:8px"><button class="btn pri" id="futTake" style="flex:1">Взять на тренировку</button></div>`;
-  $("#sheet").classList.remove("hidden");
-  $("#sheetX").onclick=closeTech;
-  $("#futTake").onclick=()=>{closeTech();loadPlan(d);switchTab("log")};
-}
+
 /* черновик со вчерашней датой: сам по себе в статистику попасть не должен */
 function draftTouched(){
   return cur.some(e=>e.skipped||(e.rir!=null)||(!e.pre&&(e.sets||[]).some(Boolean)));
@@ -714,21 +684,6 @@ function renderStale(){
 function rollStaleDraft(){
   const d=$("#date").value, t=today();
   if(cur.length&&d&&d<t&&!draftTouched()){$("#date").value=t;saveDraft()}
-}
-
-/* просмотр прошлой тренировки — только чтение, черновик не трогаем */
-function showPast(id){
-  const w=workouts[id]; if(!w)return;
-  const d=w.planDay?dayById(w.planDay):null, pn=progNoOf(id), wn=weekNoOf(id);
-  $("#sheetIn").innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start">
-      <div><h3>№${numOf(id)}${pn?` · н${pn}`:""} — ${esc(d?d.name:"своя тренировка")}</h3>
-      <div class="mut">${fmt(w.date)}${wn?` · ${wn}-я на неделе`:""}</div></div>
-      <button class="btn sm ghost" id="sheetX">Закрыть</button></div>
-    ${(w.entries||[]).map(e=>`<div class="hist-l"><span>${esc(e.code)}</span>${esc((e.sets||[]).join("  "))}${e.insteadOf?` <span class="mut">(вместо ${esc(e.insteadOf)})</span>`:""}${e.rir!=null?` <span class="mut">RIR ${e.rir}</span>`:""}</div>`).join("")}
-    <div class="row" style="margin-top:12px"><button class="btn sm" id="pastEdit">Изменить</button></div>`;
-  $("#sheet").classList.remove("hidden");
-  $("#sheetX").onclick=closeTech;
-  $("#pastEdit").onclick=()=>{closeTech();switchTab("hist")};
 }
 
 /* ---------- техника ---------- */
@@ -893,7 +848,7 @@ function renderLog(){
   const box=$("#exs"), d=$("#date").value;
   $("#t-log").classList.toggle("logging",!!cur.length);
   if(activeExercise && !cur.includes(activeExercise))activeExercise=cur[0]||null;
-  if(!cur.length){box.innerHTML=HAVEP?'<div class="card mut">Для записи по плану нажми «Начать». Отдельное упражнение можно добавить через поиск ниже.</div>':'<div class="card mut">Добавь первое упражнение через поиск ниже.</div>'}
+  if(!cur.length){box.innerHTML=HAVEP?'<div class="card mut">Для свободной тренировки добавь упражнение через поиск ниже.</div>':'<div class="card mut">Добавь первое упражнение через поиск ниже.</div>'}
   else box.innerHTML=cur.map((e,i)=>{
     const c=byCode(e.code), pl=e.plan, open=e===activeExercise;
     const status=e.skipped?"Пропущено":e.rir!=null?`RIR ${e.rir} ✓`:usesRir(e)?"Указать RIR":"";
@@ -1003,6 +958,8 @@ function renderLog(){
     r.querySelectorAll("[data-pick2]").forEach(d=>d.onclick=()=>{const[j,code]=d.dataset.pick2.split("|");doSwap(+j,code)});
   }));
   syncSaveBar();
+  const planBox=$("#planBar");
+  if(planBox.dataset.active && (planBox.dataset.active!==String(!!cur.length) || planBox.dataset.session!==(curDay||"")))renderPlanBar();
   $("#editNote").classList.toggle("hidden",!editingId);
   if(editingId)$("#editNote").textContent=`Редактируешь тренировку ${fmt((workouts[editingId]||{}).date||$("#date").value)}. Сохранение перезапишет её.`;
 }
@@ -1170,7 +1127,7 @@ function renderHist(){
   });
   $("#hist").querySelectorAll("[data-edit]").forEach(b=>b.onclick=async()=>{
     const id=b.dataset.edit,w=workouts[id];
-    if(cur.length&&!editingId&&!(await ask("В «Записи» есть несохранённое. Заменить?","Заменить")))return;
+    if(cur.length&&!editingId&&!(await ask("На главной есть незавершённая тренировка. Заменить?","Заменить")))return;
     editingId=id;autoId=null;$("#date").value=w.date;cur=(w.entries||[]).map(e=>{const o={code:e.code,sets:[...(e.sets||[])]};if(e.insteadOf)o.insteadOf=e.insteadOf;if(e.rir!=null)o.rir=e.rir;if(e.plan)o.plan=e.plan;if(e.fromPlan)o.pre=true;if(!e.sets.length)o.skipped=true;return o});activeExercise=cur[0]||null;curDay=w.planDay||null;
     saveDraft();switchTab("log");renderLog();
   });
@@ -1289,33 +1246,13 @@ function switchTab(t){
     if(selected)b.setAttribute("aria-current","page");
     else b.removeAttribute("aria-current");
   });
-  ["log","plan","hist","insights","sys"].forEach(x=>$("#t-"+x).classList.toggle("hidden",x!==t));
+  ["log","hist","insights","sys"].forEach(x=>$("#t-"+x).classList.toggle("hidden",x!==t));
   if(t==="insights")renderInsights();
   syncSaveBar();
   window.scrollTo(0,0);
 }
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>switchTab(b.dataset.t));
 
-function renderPlan(){
-  if(!HAVEP){$("#planDays").innerHTML='<div class="card mut">Для загрузки личной программы открой «Данные» и выбери персональный JSON.</div>';return}
-  const queue=upcomingDays();
-  const wk=ascIds().filter(x=>weekStart(workouts[x].date)===weekStart());
-  $("#planWeek").innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:baseline">
-    <b>На этой неделе: ${wk.length} из 4</b><span class="mut">с ${fmt(weekStart())}</span></div>
-    <div style="margin-top:8px">${wk.map((id,i)=>{const d=workouts[id].planDay?dayById(workouts[id].planDay):null;
-      return `<span class="chip done"><b>${i+1}</b> ${esc(d?d.name:"своя")} · ${fmt(workouts[id].date)}</span>`}).join("")||'<span class="mut">Пока ни одной</span>'}
-    </div>
-    <div class="mut" style="margin-top:8px">Всего тренировок: <b>${totalCount()}</b> · по программе: <b>${progCount()}</b>. Следующая — №${totalCount()+1} · н${progCount()+1}.</div></div>`;
-  $("#planDays").innerHTML=queue.map((d,pos)=>{const ld=lastDoneDay(d.id);
-    return `<div class="card ptab daycard${pos===0?" done":""}"${pos===0?' style="border-color:var(--acc)"':""}>
-    <div class="row" style="justify-content:space-between;align-items:baseline"><b style="font-size:15px">${esc(d.name)}</b>
-    ${pos>=0?`<span class="badge">№${totalCount()+1+pos} · н${progCount()+1+pos}</span>`:""}</div>
-    <div class="mut" style="margin-bottom:4px">${pos===0?"следующая":(pos>0?`через ${pos} после ближайшей`:"")}${ld?` · последний раз ${fmt(ld)}`:" · ещё не делал"}</div>
-    <table>${d.items.map(it=>{const c=byCode(it.code),t=computeTarget(it);return `<tr><td>${esc(it.code)}</td><td>${esc(c&&c.name||"")}${t.why?`<div class="mut">↗ ${esc(t.why)}</div>`:""}${it.note?`<div class="mut">${esc(it.note)}</div>`:""}</td><td>${planTargetHtml(t)}</td></tr>`}).join("")}</table>
-    <div class="row" style="margin-top:10px"><button class="btn sm pri" data-load="${esc(d.id)}">Взять на тренировку</button></div></div>`}).join("");
-  $("#planDays").querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{loadPlan(dayById(b.dataset.load));switchTab("log")});
-  $("#planTips").innerHTML='<div class="grp">Что важно помнить</div>'+TIPS.map(t=>`<div class="tipcard"><h4>${esc(t.t)}</h4><p>${esc(t.b)}</p></div>`).join("");
-}
 function renderDeload(){
   const box=$("#deloadBox"); if(!box)return;
   if(!HAVEP||!inDeload()){box.innerHTML="";return}
@@ -1331,7 +1268,9 @@ function renderWarm(){
 }
 function tipsOff(){return ls("fitnessAndroid.tipsOff",false)}
 function renderTips(){
-  if(!HAVEP)return;
+  $("#allTips").hidden=!TIPS.length;
+  $("#planTips").innerHTML=TIPS.map(t=>`<div class="tipcard"><h4>${esc(t.t)}</h4><p>${esc(t.b)}</p></div>`).join("");
+  if(!HAVEP || !TIPS.length)return;
   if(tipsOff()){
     $("#tipBox").innerHTML=`<button class="tipstub" id="tipShow">Советы скрыты · <b>показать</b></button>`;
     $("#tipShow").onclick=()=>{ss("fitnessAndroid.tipsOff",false);renderTips();renderTipToggle()};
@@ -1343,16 +1282,16 @@ function renderTips(){
     <button class="btn sm ghost" id="tipHide">Скрыть советы</button></div></div>`;
   $("#tipNext").onclick=()=>{ss("fitnessAndroid.tipSeen",seen+1);renderTips()};
   $("#tipHide").onclick=()=>{ss("fitnessAndroid.tipsOff",true);renderTips();renderTipToggle();
-    toast("Советы скрыты. Все они остались на вкладке «План»")};
+    toast("Советы скрыты. Полный список доступен в «Разминке и подсказках»")};
 }
 function renderTipToggle(){
   const box=$("#tipToggle"); if(!box)return;
   box.innerHTML=`<div class="card"><h3>Советы на экране записи</h3>
-    <p class="mut" style="margin:0 0 8px">${tipsOff()?"Сейчас скрыты. Полный список всегда есть на вкладке «План».":"Доступны в разделе «Разминка и подсказки»."}</p>
+    <p class="mut" style="margin:0 0 8px">${tipsOff()?"Сейчас скрыты. Полный список есть в «Разминке и подсказках» на главной.":"Доступны в разделе «Разминка и подсказки»."}</p>
     <button class="btn sm" id="tipTgl">${tipsOff()?"Показывать снова":"Скрыть советы"}</button></div>`;
   $("#tipTgl").onclick=()=>{ss("fitnessAndroid.tipsOff",!tipsOff());renderTips();renderTipToggle()};
 }
-function renderAll(){renderLog();renderTpls();renderStale();renderPlanBar();renderDeload();renderWarm();renderTips();renderTipToggle();renderPlan();renderHist();renderCodes();renderStats();refreshSync()}
+function renderAll(){renderLog();renderTpls();renderStale();renderPlanBar();renderDeload();renderWarm();renderTips();renderTipToggle();renderHist();renderCodes();renderStats();refreshSync()}
 
 /* ---------- boot ---------- */
 loadLocal();

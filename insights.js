@@ -111,6 +111,39 @@ function showRepTrend(visits) {
     change + '</p>' + measureRows(points.map(v => [fmt(v.date), v.loads.get(selected)]));
 }
 
+function strongestRecordedSet(visit) {
+  const weights = [...visit.loads.keys()].filter(w => w !== null);
+  if (!weights.length) return null;
+  const weight = Math.max(...weights);
+  return {weight, reps: visit.loads.get(weight)};
+}
+
+function progressOverview(progress) {
+  const buckets = {up: [], same: [], down: [], mixed: []};
+  let compared = 0;
+  for (const [code, visits] of progress) {
+    if (visits.length < 2) continue;
+    const first = visits[0], last = visits.at(-1);
+    const a = strongestRecordedSet(first), b = strongestRecordedSet(last);
+    if (!a || !b || (a.weight < 0) !== (b.weight < 0)) continue;
+    const weightDiff = b.weight - a.weight, repDiff = b.reps - a.reps;
+    let group = "mixed";
+    if (!weightDiff && !repDiff) group = "same";
+    else if (weightDiff >= 0 && repDiff >= 0) group = "up";
+    else if (weightDiff <= 0 && repDiff <= 0) group = "down";
+    const load = x => (x.weight < 0 ? "противовес " : "") + nk(Math.abs(x.weight)) + " кг × " + x.reps;
+    buckets[group].push(`<div class="progress-line"><b>${esc(byCode(code)?.name || code)}</b>
+      <span>${load(a)} → ${load(b)}</span><small>${esc(fmt(first.date))} → ${esc(fmt(last.date))}</small></div>`);
+    compared++;
+  }
+  const labels = {up:"Вырос результат", same:"Без изменений", down:"Снизился результат", mixed:"Вес и повторы изменились в разные стороны"};
+  const groups = Object.entries(buckets).filter(([,items]) => items.length).map(([key,items]) =>
+    `<details ${key==="up" && items.length<=3?"open":""}><summary>${labels[key]} · ${items.length}</summary>${items.join("")}</details>`).join("");
+  return '<div class="card progress-overview"><h3>Прогресс за период</h3>' +
+    (compared ? '<p class="mut">Сравниваем самый тяжёлый записанный подход упражнения в первой и последней тренировке периода. При одинаковом весе берём максимум повторений. Для противовеса меньший вес означает большую нагрузку.</p>' + groups :
+    '<p class="mut">Для сравнения нужны две тренировки с записанным весом и повторениями одного упражнения за выбранный период.</p>') + '</div>';
+}
+
 function renderInsights() {
   const end = today();
   const all = confirmedSessions(end);
@@ -136,7 +169,7 @@ function renderInsights() {
     '<p class="mut">В записях за этот период пока нет оценки RIR.</p>';
   box.innerHTML = '<div class="card"><h3>' + esc(fmt(start)) + ' — ' + esc(fmt(end)) + '</h3><div class="metrics">' +
     metric(sessions.length, "Тренировки") + metric(f.sets, "Силовые подходы") + metric(f.reps, "Повторения") +
-    '</div>' + compare + '</div><div class="card"><h3>Частота тренировок</h3>' + measureRows(activityRows(sessions, start, end)) + '</div>' +
+    '</div>' + compare + '</div>' + progressOverview(f.progress) + '<div class="card"><h3>Частота тренировок</h3>' + measureRows(activityRows(sessions, start, end)) + '</div>' +
     (codesByFrequency.length ? '<div class="card"><h3><label for="progressCode">Прогресс упражнения</label></h3><select id="progressCode">' +
       codesByFrequency.map(code => '<option value="' + esc(code) + '"' + (code === progressCode ? ' selected' : '') + '>' + esc(byCode(code)?.name || code) + '</option>').join("") +
       '</select><div id="repTrend">' + showRepTrend(f.progress.get(progressCode)) + '</div></div>' : '') +
