@@ -193,6 +193,22 @@ main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}main.nobar{pad
 .progress-line{padding:8px 0;border-top:1px solid var(--line);display:grid;gap:2px}
 .progress-line small,.progress-overview p{color:var(--mut)}
 .progress-overview summary{cursor:pointer;padding:8px 0}
+
+.periods button{min-width:0;padding:4px 2px}
+.chart-filter{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--mut);font-size:13px;margin:6px 0}
+.chart-filter select{max-width:65%}
+.point-controls{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0}
+.point-controls button{width:44px;height:44px;padding:0;font-size:23px}
+.point-controls button:disabled{opacity:.35}
+.point-controls output{display:grid;text-align:center}.point-controls output span{font-size:13px;color:var(--mut)}
+#repTrend output strong{color:var(--acc);font-size:27px;font-variant-numeric:tabular-nums}
+.trend-plot{display:block;width:100%;touch-action:pan-y;cursor:crosshair;user-select:none}
+.trend-plot text{fill:var(--mut);font-size:12px}
+.plot-grid line{stroke:var(--line);stroke-dasharray:3 3}
+.plot-line{stroke:var(--acc);fill:none;stroke-width:2.5;stroke-linejoin:round}
+.plot-dot{fill:var(--acc)}.plot-marker{stroke:var(--acc);stroke-width:3;fill:var(--card)}
+.share-meter{display:block;background:var(--chip);height:5px;border-radius:4px;overflow:hidden;margin:5px 0}
+.share-meter i{display:block;background:var(--acc);height:100%}
 </style>
 </head>
 <body>
@@ -261,6 +277,7 @@ main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}main.nobar{pad
   <div class="periods" aria-label="Период статистики" role="group">
     <button data-period="28" aria-pressed="true">28 дней</button>
     <button data-period="84" aria-pressed="false">84 дня</button>
+    <button data-period="365" aria-pressed="false">Год</button>
     <button data-period="all" aria-pressed="false">Всё время</button>
   </div>
   <div id="insightsBody"></div>
