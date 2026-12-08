@@ -183,7 +183,7 @@ h3{margin:4px 0 8px;font-size:15px}
   <div class="card ptab">
     <h3>Как это устроено</h3>
     <p style="margin:0 0 8px">Дни программы стоят в очереди. Когда сохраняешь тренировку, этот день переходит в конец. Остальные дни сохраняют свои места.</p>
-    <p style="margin:0 0 8px">Цель — 4 раза в неделю. Вышло 3 — нормально. Вышло 5 — отлично.</p>
+    <p style="margin:0 0 8px">Ориентир программы — четыре занятия в неделю. После перерыва продолжай с первого дня в очереди.</p>
     <p style="margin:0" class="mut">Можно взять любой день. Если грудь стоит первой, а сегодня ты сделал ноги, следующей останется грудь.</p>
   </div>
   <div id="planWeek"></div>
@@ -387,7 +387,7 @@ function computeTarget(it,dateCtx){
     out.sets=Math.max(1,Math.ceil(it.sets/2));
     out.reps=String(it.reps).match(/^\s*(\d+)/)?String(it.reps).match(/^\s*(\d+)/)[1]:it.reps;
     out.rir=(it.rir==null?3:Math.min(it.rir+2,4));
-    out.why="разгрузочная неделя — половина объёма, вес прежний";
+    out.why="Разгрузка: меньше рабочих подходов, больше повторений в запасе.";
     applyWarm(it,out);
     return out;
   }
@@ -403,32 +403,43 @@ function computeTarget(it,dateCtx){
   const assist=(it.w!=null&&it.w<0);
   out.prev=`${fmt(L.date)}: ${L.e.sets.join("  ")}${L.e.rir!=null?` · RIR ${L.e.rir}`:""}`;
   if(it.w!=null&&lastW==null){          // раньше делал без отягощения — сравнивать не с чем
-    out.why=`раньше делал без веса — начинаем с ${nk(Math.abs(it.w))} кг`;
+    out.why=`В прошлой записи указан только счёт повторений. Ориентир по плану — ${nk(Math.abs(it.w))} кг.`;
     applyWarm(it,out);
     return out;
   }
   if(it.hold&&today()<it.hold){         // новое движение: сначала техника, вес держим
-    out.why=`держим вес до ${fmt(it.hold)} — сначала техника`;
+    out.why=`До ${fmt(it.hold)} в плане задан фиксированный вес.`;
     applyWarm(it,out);
     return out;
   }
   /* снижение держим, пока фактический вес заметно выше планового;
      подошёл вплотную — своё дело оно сделало, дальше обычная прогрессия */
   if(it.down&&it.w!=null&&lastW!=null&&Math.abs(lastW)>Math.abs(it.w)*1.25){
-    out.why=`вес снижен намеренно — держим ${nk(Math.abs(it.w))}, пока не уйдёт раскачка`;
+    out.why=`В плане задан вес ${nk(Math.abs(it.w))} кг для контролируемого движения.`;
     applyWarm(it,out);
     return out;                          // иначе прогрессия вернёт старый тяжёлый вес
   }
   const rir=L.e.rir, pr=it.rir;
   let w=(lastW!=null&&it.w!=null)?lastW:it.w, tgt=minRep||lo, why="";
-  const bump=()=>{ if(it.w==null){tgt=(minRep||lo)+1;why="плюс повторение";return}
-                   w=stepW(it.code,w,!assist); tgt=lo; why=assist?"меньше помощи":"диапазон добит — плюс вес"; };
-  if(rir!=null&&pr!=null&&rir<pr){ tgt=minRep||lo; why=`прошлый раз RIR ${rir} — повторяем вес`; }
+  const bump=()=>{
+    if(it.w==null){
+      tgt=(minRep||lo)+1;
+      why="На этот раз попробуй добавить одно повторение.";
+      return;
+    }
+    const nextWeight=stepW(it.code,w,!assist);
+    if(nextWeight===w)why="Ориентир — прежний вес.";
+    else if(assist)why="Следующая ступень — меньше противовеса.";
+    else why="Следующая ступень веса. Начни с нижней границы повторений.";
+    w=nextWeight;
+    tgt=lo;
+  };
+  if(rir!=null&&pr!=null&&rir<pr){ tgt=minRep||lo; why=`В прошлый раз запас был меньше цели (RIR ${rir}). Повтори предыдущую нагрузку.`; }
   else if(rir!=null&&pr!=null&&rir>pr){
-    if(hi&&minRep&&minRep<hi){ tgt=hi; why=`RIR ${rir} — сразу к верху диапазона`; }
+    if(hi&&minRep&&minRep<hi){ tgt=hi; why=`В прошлый раз запас был больше цели (RIR ${rir}). Попробуй верхнюю границу повторений.`; }
     else bump();
   } else {
-    if(hi&&minRep&&minRep<hi){ tgt=(minRep||lo)+1; why="плюс повторение"; }
+    if(hi&&minRep&&minRep<hi){ tgt=(minRep||lo)+1; why="На этот раз попробуй добавить одно повторение."; }
     else bump();
   }
   out.reps=(hi&&tgt<hi)?`${tgt} (цель ${hi})`:String(tgt);
@@ -441,12 +452,14 @@ function computeTarget(it,dateCtx){
 function applyWarm(it,out){                 // разминочный вес считаем от текущего рабочего
   if(!it.warmPct||out.w==null)return;
   const ww=snapW(it.code,Math.abs(out.w)*it.warmPct);
-  out.warm=`${nk(ww)}×${it.warmReps||10}`+(out.w<0?" (больше облегчения)":"");
+  out.warm=`${nk(ww)} кг${out.w<0?" противовеса":""} × ${it.warmReps||10}`;
 }
 function planTarget(it){
   const p=[]; p.push(`${it.sets}×${it.reps}`);
-  if(it.w!=null)p.push(`${it.w<0?"помощь "+Math.abs(it.w):it.w} кг`);
-  if(it.rir!=null)p.push(`RIR ${it.rir}`);
+  if(it.w<0)p.push(`противовес ${nk(Math.abs(it.w))} кг`);
+  else if(it.w>0)p.push(`${nk(it.w)} кг`);
+  else if(it.w===0 && !String(it.reps).includes("свой вес"))p.push("без отягощения");
+  if(it.rir!=null)p.push(`цель RIR ${it.rir}`);
   return p.join(" · ");
 }
 function planFill(it){
@@ -620,7 +633,7 @@ function openTech(code){
     ${sv ? '<img alt="Схема упражнения" style="max-width:340px;width:100%" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv)+'">' : ""}
     ${t?`<p style="margin:10px 0 0;font-size:14px">${esc(t.h)}</p>`:'<p class="mut" style="margin:10px 0 0">Описание техники пока не заполнено.</p>'}
     ${t&&t.c&&t.c.length?`<ul class="cues">${t.c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
-    ${t&&t.stop?`<div class="stopbox"><b>Когда остановиться.</b> ${esc(t.stop)}<br><span class="mut">Это и есть конец подхода — раньше, чем кончатся силы. Дальше упражнение делает уже не та мышца.</span></div>`:""}
+    ${t&&t.stop?`<div class="stopbox"><b>Когда остановиться.</b> ${esc(t.stop)}</div>`:""}
     ${t&&t.m?`<div class="warnbox"><b>Частая ошибка.</b> ${esc(t.m)}</div>`:""}
     <div class="row" style="margin-top:12px"><a class="btn sm" target="_blank" rel="noopener"
        href="https://www.youtube.com/results?search_query=${encodeURIComponent((c&&c.name||code)+" техника выполнения")}">Найти видео</a></div>`;
@@ -675,7 +688,7 @@ function ladHintFor(e){
     const p=parseSet(s); if(p.free!==undefined||p.w==="")continue;
     const v=parseFloat(String(p.w).replace(",",".")); if(isNaN(v))continue;
     const o=offLadder(e.code,v);
-    if(o)return `${nk(Math.abs(v))} на этом стеке нет — ближайшие ${nk(o[0])} и ${nk(o[1])}`;
+    if(o)return `${nk(Math.abs(v))} кг вне списка весов упражнения. Ближайшие значения в дневнике — ${nk(o[0])} и ${nk(o[1])}`;
   }
   return "";
 }
@@ -744,11 +757,11 @@ function renderLog(){
       ${e.insteadOf?`<div style="margin-top:4px"><span class="badge">вместо ${esc(e.insteadOf)}</span> <button class="btn sm ghost" data-revert="${i}">вернуть</button></div>`:""}</div>
       <div style="white-space:nowrap"><button class="x" data-up="${i}"${i===0?" disabled style=opacity:.3":""}>↑</button><button class="x" data-down="${i}"${i===cur.length-1?" disabled style=opacity:.3":""}>↓</button><button class="x" data-del="${i}">✕</button></div></div>
       ${pl?`<div class="planline">План: <b>${esc(planTarget(pl))}</b>${pl.warm?` · разминка ${esc(pl.warm)}`:""}</div>${pl.why?`<div class="hint" style="margin:-2px 0 6px">↗ ${esc(pl.why)}</div>`:""}${pl.note?`<div class="hint" style="margin:-2px 0 6px">${esc(pl.note)}</div>`:""}`:""}
-      ${free?"":`<div class="setlab">${asst?"помощь, кг":"кг"} × повторы</div>`}
+      ${free?"":`<div class="setlab">${asst?"Противовес, кг":"Вес, кг"} × повторения</div>`}
       <div class="sets">${rows}</div>
       <div class="hint" data-lh="${i}" style="color:var(--warn)${ladHint?"":";display:none"}">${esc(ladHint)}</div>
       ${(HAVEP&&TECH[e.code]&&TECH[e.code].stop)?`<div class="stopline"><b>Стоп:</b><span>${esc(TECH[e.code].stop)}</span></div>`:""}
-      ${free?"":`<div class="rirrow"><span class="lab">Осталось в запасе${pl&&pl.rir!=null?`, план ${pl.rir}`:""}:</span>${[3,2,1,0].map(v=>`<button class="rir${e.rir===v?" on":""}" data-rir="${i}|${v}">${v}</button>`).join("")}<button class="qbtn" data-rirhelp="1">?</button></div>`}
+      ${free?"":`<div class="rirrow"><span class="lab">Фактический RIR${pl&&pl.rir!=null?` (цель ${pl.rir})`:""}</span>${[3,2,1,0].map(v=>`<button class="rir${e.rir===v?" on":""}" data-rir="${i}|${v}">${v}</button>`).join("")}<button class="qbtn" data-rirhelp="1" aria-label="Что такое RIR">?</button></div>`}
       <div class="row" style="gap:6px">
         <button class="btn sm ghost" data-addset="${i}">+ подход</button>
         ${e.sets.length>1?`<button class="btn sm ghost" data-rmset="${i}">− подход</button>`:""}
@@ -792,10 +805,11 @@ function renderLog(){
   box.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{const i=+b.dataset.copy,l=lastSets(cur[i].code,$("#date").value);if(l){cur[i].sets=[...l.sets];renderLog();saveDraft()}});
   box.querySelectorAll("[data-tech]").forEach(b=>b.onclick=()=>openTech(b.dataset.tech));
   box.querySelectorAll("[data-rirhelp]").forEach(b=>b.onclick=()=>{
-    $("#sheetIn").innerHTML=`<div class="row" style="justify-content:space-between"><h3>Запас (RIR)</h3><button class="btn sm ghost" id="sheetX">Закрыть</button></div>
-      <p style="font-size:14px">Сколько ещё <b>чистых</b> повторений ты мог бы сделать, когда закончил подход. Нажми цифру сразу после подхода — одно касание.</p>
-      <ul class="cues"><li><b>3</b> — было легко, вес мал</li><li><b>2</b> — рабочий режим, так живём первые 6 недель</li><li><b>1</b> — почти предел, последний подход базовых</li><li><b>0</b> — отказ, специально не ищем</li></ul>
-      <div class="warnbox">Если следующее повторение пришлось бы делать с рывком или раскачкой — подход уже закончен, и это не отказ мышцы, а отказ техники.</div>`;
+    $("#sheetIn").innerHTML=`<div class="row" style="justify-content:space-between"><h3>RIR — повторения в запасе</h3><button class="btn sm ghost" id="sheetX">Закрыть</button></div>
+      <p>RIR (Repetitions in Reserve) — твоя оценка того, сколько ещё повторений подряд ты мог бы выполнить с тем же весом, амплитудой и техникой.</p>
+      <ul class="cues"><li><b>3</b> — осталось примерно три повторения.</li><li><b>2</b> — ещё два.</li><li><b>1</b> — ещё одно.</li><li><b>0</b> — ещё одно полное повторение уже не получилось бы. Проверять это неудачной попыткой не требуется.</li></ul>
+      <p>Дневник хранит одну оценку на упражнение. Вноси её после последнего рабочего подхода. Например, если план был RIR 2, а после жима оставалось одно повторение, нажми <b>1</b>.</p>
+      <div class="mut">Если запас больше трёх или его трудно оценить, оставь поле пустым. Повторное нажатие снимает отметку.</div>`;
     $("#sheet").classList.remove("hidden"); $("#sheetX").onclick=closeTech;
   });
   box.querySelectorAll("[data-rir]").forEach(b=>b.onclick=()=>{const[i,v]=b.dataset.rir.split("|");cur[+i].rir=(cur[+i].rir===+v)?undefined:+v;cur[+i].pre=false;renderLog();saveDraft()});
@@ -1109,21 +1123,14 @@ function renderDeload(){
   const box=$("#deloadBox"); if(!box)return;
   if(!HAVEP||!inDeload()){box.innerHTML="";return}
   box.innerHTML=`<div class="tipcard"><h4>Разгрузочная неделя · до ${fmt(DELOAD.to)}</h4>
-    <p>Подходов вдвое меньше, веса те же, останавливаешься за 3–4 повторения до предела. Цифры просядут — так и надо: усталость уходит, набранное закрепляется. Со следующей недели прогрессия продолжится с того же места.</p></div>`;
+    <p>На этот период дневник уменьшает число рабочих подходов и задаёт запас повторений в карточке упражнения. Сверяйся с целью на сегодня.</p></div>`;
 }
 function renderWarm(){
   const box=$("#warmBox");
   if(!curDay){box.innerHTML="";return}
-  const legs=curDay==="Д2";
-  box.innerHTML=`<div class="tipcard"><h4>Разминка — 7 минут, до первого подхода</h4>
-    <ul class="cues" style="margin-top:6px">
-      <li>3 минуты дорожка или велосипед, спокойно</li>
-      <li><b>Грудной отдел, 10 раз:</b> сядь на пол спиной к скамье, лопатки на её край, руки за голову — и прогнись назад через край, раскрывая грудь. Без рывка, выдох на прогибе. Это разгибает то, что сидячая работа согнула</li>
-      <li>Резинка: 20 разведений перед собой</li>
-      <li>Резинка: 15 наружных ротаций плеча каждой рукой</li>
-      ${legs?"<li>Таз, 5 минут: выпад с провисом 40 сек на сторону · «лягушка» 60 сек · ягодичный мостик 15 раз · вращения бедром по 10</li>"
-            :"<li>2 лёгких подхода в первом упражнении дня, вес 40–50% от рабочего</li>"}
-    </ul></div>`;
+  box.innerHTML=`<div class="tipcard"><h4>Разминка перед рабочими подходами</h4>
+    <p>Начни с нескольких минут лёгкой ходьбы или велосипеда. Перед первым тяжёлым упражнением сделай лёгкий подход и постепенно приблизь вес к рабочему.</p>
+    <p>Если в карточке указаны разминочные веса, используй их как ориентир. Строки для записи предназначены для рабочих подходов.</p></div>`;
 }
 function tipsOff(){return ls("fitnessAndroid.tipsOff",false)}
 function renderTips(){
