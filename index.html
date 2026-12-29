@@ -530,7 +530,9 @@ function computeTarget(it,dateCtx){
   };
   const incomplete=reps.length<(L.e.plan?.sets??it.sets);
   const missing=rir==null||rir==="";
-  if(pr!=null && !missing && rir<pr){
+  if(incomplete){
+    why="В прошлый раз выполнены не все подходы. Сохрани нагрузку.";
+  }else if(pr!=null && !missing && rir<pr){
     why=`Запас RIR ${rir} при цели ${pr}. Повтори нагрузку, остановись с запасом ${pr}.`;
     if(rir===0 && previous?.e.rir===0){
       const easier=w==null?null:stepW(it.code,w,assist);
@@ -544,8 +546,6 @@ function computeTarget(it,dateCtx){
     }
   }else if(pr!=null && missing){
     why="Нет отметки RIR. Повтори нагрузку и укажи запас в последнем подходе.";
-  }else if(incomplete){
-    why="В прошлый раз выполнены не все подходы. Сохрани нагрузку.";
   }else if(minRep<hi){
     tgt=minRep+1;
     why=pr==null?"Добавь одно повторение.":`Попробуй добавить одно повторение, сохраняя RIR ${pr}.`;
