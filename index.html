@@ -442,13 +442,16 @@ function lastDoneDay(id){
   for(const wid of sortedIds()) if(workouts[wid].planDay===id) return workouts[wid].date;
   return null;
 }
-function lastDone(code){
+function recentResults(code,until=today()){
+  const results=[];
   for(const id of sortedIds()){
-    if(id===autoId)continue;                 // своя же автозапись за сегодня не может быть «прошлым разом»
-    const w=workouts[id]; const e=(w.entries||[]).find(x=>x.code===code&&x.sets&&x.sets.length);
-    if(e)return{date:w.date,e};
+    const w=workouts[id];
+    if(id===autoId||id===editingId||w.prov||w.date>until)continue;
+    const e=(w.entries||[]).find(x=>x.code===code&&!x.skipped&&!x.fromPlan&&x.sets?.some(v=>+parseSet(v).r>0));
+    if(e)results.push({date:w.date,e});
+    if(results.length===2)break;
   }
-  return null;
+  return results;
 }
 function repRange(r){const m=String(r).match(/(\d+)\s*[–-]\s*(\d+)/);if(m)return[+m[1],+m[2]];const o=String(r).match(/\d+/);return o?[+o[0],+o[0]]:[null,null]}
 function nearIdx(lad,a){let bi=0,bd=Infinity;lad.forEach((x,i)=>{const d=Math.abs(x-a);if(d<bd-1e-9){bd=d;bi=i}});return bi}
@@ -471,7 +474,7 @@ function computeTarget(it,dateCtx){
   if(matchRepRange(it.reps))out.programReps=it.reps;
   if(!HAVEP)return out;
   if(inDeload(dateCtx)){                       // разгрузка: объём пополам, вес тот же, останавливаемся раньше
-    const L0=lastDone(it.code);
+    const L0=recentResults(it.code,dateCtx)[0];
     if(L0){const ps0=L0.e.sets.map(parseSet).filter(x=>x.free===undefined&&x.w!=="")
              .map(x=>parseFloat(String(x.w).replace(",",".")));
       if(ps0.length&&it.w!=null)out.w=snapW(it.code,Math.max(...ps0.map(Math.abs)))*(it.w<0?-1:1);}
@@ -483,14 +486,14 @@ function computeTarget(it,dateCtx){
     return out;
   }
   if(!/^\s*\d+(\s*[–-]\s*\d+)?\s*$/.test(String(it.reps)))return out;   // «до 60 суммарно» и т.п. не пересчитываем
-  const L=lastDone(it.code); if(!L){applyWarm(it,out);return out}
+  const [L,previous]=recentResults(it.code,dateCtx); if(!L){applyWarm(it,out);return out}
   const ps=L.e.sets.map(parseSet).filter(p=>p.free===undefined);
   if(!ps.length)return out;
   const [lo,hi]=repRange(it.reps);
   const reps=ps.map(p=>+p.r).filter(x=>x>0);
   const minRep=reps.length?Math.min(...reps):null;
   const ws=ps.map(p=>p.w===""?null:Math.abs(parseFloat(String(p.w).replace(",",".")))).filter(x=>x!=null&&!isNaN(x));
-  const lastW=ws.length?snapW(it.code,Math.max(...ws)):null;
+  const lastW=ws.length?Math.max(...ws):null;
   const assist=(it.w!=null&&it.w<0);
   out.prev=`${fmt(L.date)}: ${L.e.sets.join("  ")}${L.e.rir!=null?` · RIR ${L.e.rir}`:""}`;
   if(it.w!=null&&lastW==null){          // раньше делал без отягощения — сравнивать не с чем
@@ -525,14 +528,28 @@ function computeTarget(it,dateCtx){
     w=nextWeight;
     tgt=lo;
   };
-  if(rir!=null&&pr!=null&&rir<pr){ tgt=minRep||lo; why=`В прошлый раз запас был меньше цели (RIR ${rir}). Повтори предыдущую нагрузку.`; }
-  else if(rir!=null&&pr!=null&&rir>pr){
-    if(hi&&minRep&&minRep<hi){ tgt=hi; why=`В прошлый раз запас был больше цели (RIR ${rir}). Попробуй верхнюю границу повторений.`; }
-    else bump();
-  } else {
-    if(hi&&minRep&&minRep<hi){ tgt=(minRep||lo)+1; why="На этот раз попробуй добавить одно повторение."; }
-    else bump();
-  }
+  const incomplete=reps.length<(L.e.plan?.sets??it.sets);
+  const missing=rir==null||rir==="";
+  if(incomplete){
+    why="В прошлый раз выполнены не все подходы. Сохрани нагрузку.";
+  }else if(pr!=null && !missing && rir<pr){
+    why=`Запас RIR ${rir} при цели ${pr}. Повтори нагрузку, остановись с запасом ${pr}.`;
+    if(rir===0 && previous?.e.rir===0){
+      const easier=w==null?null:stepW(it.code,w,assist);
+      if(easier!=null && (assist?easier>w:easier<w)){
+        w=easier;
+        why=`Дважды подряд RIR 0. Снизь нагрузку на одну ступень, оставь RIR ${pr}.`;
+      }else if(tgt>1){
+        tgt--;
+        why=`Дважды подряд RIR 0. Сделай на повторение меньше, оставь RIR ${pr}.`;
+      }
+    }
+  }else if(pr!=null && missing){
+    why="Нет отметки RIR. Повтори нагрузку и укажи запас в последнем подходе.";
+  }else if(minRep<hi){
+    tgt=minRep+1;
+    why=pr==null?"Добавь одно повторение.":`Попробуй добавить одно повторение, сохраняя RIR ${pr}.`;
+  }else bump();
   out.reps=(hi&&tgt<hi)?`${tgt} (цель ${hi})`:String(tgt);
   out.repsNum=tgt;
   if(it.w!=null)out.w=assist?-Math.abs(w):w;
@@ -626,6 +643,44 @@ function upcomingDays(selectedId){
   }
   return queue;
 }
+// Compare recent work with one complete cycle. Count each set once by primary group.
+function groupGaps(now=today()){
+  const days=10, groups=new Map();
+  const catalog=new Map(codes.map(c=>[c.code,c.group]));
+  for(const day of PROGRAM.days){
+    const totals=new Map();
+    for(const it of day.items){
+      const group=catalog.get(it.code);
+      if(group)totals.set(group,(totals.get(group)||0)+it.sets);
+    }
+    for(const [name,count] of totals){
+      const g=groups.get(name)||{name,plan:0,done:0,peak:0};
+      g.plan+=count;
+      if(count>g.peak){g.peak=count;g.day=day.id}
+      groups.set(name,g);
+    }
+  }
+  const end=Date.parse(now);
+  let oldest=0;
+  for(const w of Object.values(workouts)){
+    const age=(end-Date.parse(w.date))/86400000;
+    if(w.prov||!Number.isFinite(age)||age<0||w.date<PROG_START)continue;
+    for(const e of w.entries||[]){
+      const g=groups.get(catalog.get(e.code));
+      if(!g||e.skipped||e.fromPlan)continue;
+      const n=(e.sets||[]).filter(v=>+parseSet(v).r>0).length;
+      if(!n)continue;
+      oldest=Math.max(oldest,age);
+      if(age<days)g.done+=n;
+      if(w.planDay===g.day && (!g.last||w.date>g.last))g.last=w.date;
+    }
+  }
+  if(oldest<days-1)return "";
+  const gaps=[...groups.values()].filter(g=>2*g.done<g.plan);
+  if(!gaps.length)return "";
+  return `<div class="stale"><b>Меньше половины объёма цикла за ${days} дней</b>`+
+    gaps.map(g=>`<div>${esc(g.name)} · ${g.done} из ${g.plan} подх. · ${esc(g.day)}${g.last?" — "+esc(fmt(g.last)):""}</div>`).join("")+"</div>";
+}
 function renderPlanBar(){
   const box=$("#planBar");
   if(!HAVEP){
@@ -659,7 +714,7 @@ function renderPlanBar(){
       <details ${wasOpen?"open":""}><summary>Плановые тренировки</summary>${list}
       ${curDay?'<button class="btn sm" id="dropDay">Продолжить без плана</button>':""}</details></div>`;
   }else{
-    box.innerHTML=heading+'<div>'+list+'</div>';
+    box.innerHTML=heading+groupGaps()+'<div>'+list+'</div>';
     $("#loadPlan").onclick=()=>loadPlan(queue[0]);
   }
   box.querySelectorAll(".plan-day").forEach(el=>{

@@ -1,6 +1,6 @@
 "use strict";
 // Increment for EVERY release that changes any app-shell file.
-const CACHE = "fitness-android-v10";
+const CACHE = "fitness-android-v11";
 const ASSETS = ["./", "./index.html", "./program.js", "./insights.js", "./migration.js", "./manifest.json", "./icon-192.png", "./icon-512.png","./icon-maskable.png"];
 const SCOPE = new URL(self.registration.scope);
 const INDEX = new URL("./index.html", SCOPE).href;
